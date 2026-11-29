@@ -32,7 +32,7 @@ environment = dict(os.environ, CYI_SANDBOX=str(sandbox), CYI_RELEASES_DIR=str(re
                    LOCALAPPDATA=str(sandbox / 'LocalAppData'), SF_FORCE_WARP='1')
 flags = subprocess.CREATE_NO_WINDOW
 cli = args.engine.resolve()
-install = sandbox / 'LocalAppData/Programs/ShaderixFrame-CyInstaller'
+install = sandbox / 'LocalAppData/Programs/ShaderixFrame'
 state = sandbox / 'LocalAppData/CyInstaller/apps/mrmybal.shaderixframe'
 exe, engine = install / 'ShaderixFrame.exe', install / '_cyinstall/cyinstall.exe'
 processes = []
@@ -176,7 +176,7 @@ try:
     run([newer / 'ShaderixFrame-win-x64-websetup.exe', '--silent'], extra_environment=web_env)
     web_state = web_sandbox / 'LocalAppData/CyInstaller/apps/mrmybal.shaderixframe/receipt.json'
     assert read(web_state)['version'] == args.next and read(web_state)['channel'] == 'beta'
-    web_engine = web_sandbox / 'LocalAppData/Programs/ShaderixFrame-CyInstaller/_cyinstall/cyinstall.exe'
+    web_engine = web_sandbox / 'LocalAppData/Programs/ShaderixFrame/_cyinstall/cyinstall.exe'
     run([web_engine, '--json', '--yes', 'uninstall', '--clean'], extra_environment=web_env)
     print('Beta web setup installation against the GitHub-mode local release feed passed', flush=True)
     setup = base / f'ShaderixFrame-{args.base}-win-x64-setup.exe'

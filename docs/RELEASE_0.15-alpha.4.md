@@ -5,6 +5,11 @@ native Linux port, current editing/assistant integrations and CyDoc 0.2.0 manual
 
 ## Changes
 
+Packaging correction: Windows and `.run` setups now propose `ShaderixFrame` under
+the same per-user programs parent, with custom destinations still available.
+Version and application binaries are unchanged. Existing installations keep their
+recorded location; see the controlled relocation procedure in the installation guide.
+
 - Windows x64 setup and complete autonomous portable.
 - Experimental native Linux x64 editor and CLI, Vulkan rendering, FFmpeg media,
   stereo audio, plugin workers, .run/.deb installers and a complete portable.

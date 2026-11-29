@@ -5,6 +5,12 @@ les intégrations actuelles de montage/assistant et le manuel CyDoc 0.2.0.
 
 ## Changements
 
+Correction du paquetage : les setups Windows et `.run` proposent désormais
+`ShaderixFrame` sous le même parent des programmes du compte, avec choix d’un
+autre emplacement. Version et binaires applicatifs inchangés. Les installations
+existantes gardent leur chemin enregistré ; la procédure de déplacement contrôlé
+figure dans le guide d’installation.
+
 - Setup Windows x64 et portable autonome complet.
 - Éditeur et CLI Linux x64 natifs expérimentaux, rendu Vulkan, médias FFmpeg,
   audio stéréo, workers de plugins, installateurs .run/.deb et portable complet.
@@ -20,7 +26,7 @@ les intégrations actuelles de montage/assistant et le manuel CyDoc 0.2.0.
 Utilisez le setup de la plateforme ou `*-portable.zip` depuis la
 [release](https://github.com/MrMybal/ShaderixFrame/releases/tag/v0.15.0-alpha.4).
 Les ZIP payloads portables sont destinés à l’updater. Gardez les dossiers extraits
-complets. Consultez [installation, vérifications et migration](CYINSTALLER.md).
+complets. Consultez [installation, vérifications et migration](CYINSTALLER.fr.md).
 Une copie alpha.2 nécessite une première installation explicite ou l’extraction
 du nouveau portable. Une copie de développement déjà passée à Ed25519 ne peut
 pas réduire sa confiance par une mise à jour GitHub ordinaire ; conservez les

@@ -10,6 +10,7 @@
 - CyDoc 0.2.0 English/French manual with guided learning paths, expected results, troubleshooting and accessible diagrams.
 
 ### Changed
+- Corrected setup folders to ShaderixFrame while retaining custom destinations and existing installation paths; repackaged 0.15.0-alpha.4 without recompiling the application.
 - CyInstaller 0.1.0 release 410d520 with explicit GitHub-mode HTTPS/SHA-256 verification, without signing keys.
 - Retained mrmybal.shaderixframe and established Windows/XDG configuration paths; explicit migration for old portable settings and signed development installations.
 - CyUI 1.3.0, CyMCPSDK 0.7.5 and the shared CyModelHub client.

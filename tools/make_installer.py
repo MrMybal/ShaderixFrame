@@ -39,6 +39,13 @@ def main():
     output = (args.out or ROOT / 'dist/cyinstaller' / ('v' + args.version)).resolve()
     manifest = (args.manifest or ROOT / '.cyinstaller/cyinstaller.json').resolve()
     policy = json.loads(manifest.read_text('utf-8'))
+    installation = policy.get('install', {})
+    if policy.get('app', {}).get('name') != 'ShaderixFrame':
+        parser.error('Keep the real application display name: ShaderixFrame')
+    if installation.get('allow_custom_dir') is not True:
+        parser.error('ShaderixFrame setups must allow a user-selected installation directory')
+    if installation.get('default_dir') not in (None, '{programs}/{app.name}', '{programs}/ShaderixFrame'):
+        parser.error('Keep the per-user parent and the ShaderixFrame folder; omit default_dir to use engine defaults')
     if policy.get('signing') != {'mode': 'github'}:
         parser.error('This distribution explicitly requires signing.mode=github with no publisher key')
     # Do not let an unrelated publisher's environment inject signing into this release.

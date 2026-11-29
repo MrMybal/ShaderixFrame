@@ -69,6 +69,9 @@ def verify(directory, both=True):
     assert update['release_url'].endswith('/v' + update['version'])
     manifest = json.loads(reference(directory, update['manifest']).read_text('utf-8'))
     assert manifest['signing'] == {'mode': 'github'}
+    assert manifest['app']['name'] == 'ShaderixFrame'
+    assert manifest['install']['allow_custom_dir'] is True
+    assert manifest['install'].get('default_dir') in (None, '{programs}/{app.name}', '{programs}/ShaderixFrame')
     assert update['signing'] == {'mode': 'github'}
     assert manifest['source']['github'] == 'MrMybal/ShaderixFrame'
     assert not manifest['linux_packages']['deb']['apt']['enabled']

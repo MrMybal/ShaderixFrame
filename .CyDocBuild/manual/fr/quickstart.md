@@ -7,7 +7,7 @@ parent: welcome
 previous: welcome#start
 next: workspaces
 order: 1
-sourceRevision: 6
+sourceRevision: 7
 ---
 
 **Objectif :** modifier un exemple, ajouter un titre et produire une vidéo. **Prérequis :** une copie fonctionnelle de ShaderixFrame avec le dossier `examples/` complet, ou vos propres médias lisibles. Les noms de menus ci-dessous suivent l’interface anglaise par défaut.
@@ -27,6 +27,10 @@ sourceRevision: 6
 ```
 
 ## Installation et mises à jour {#updates}
+
+Les setups Windows et `.run` proposent le dossier **ShaderixFrame** sous le parent habituel des programmes du compte. La page du dossier permet de choisir un autre emplacement où vous avez les droits nécessaires. Le `.deb` conserve son emplacement fixe géré par APT.
+
+Une installation existante, y compris dans `ShaderixFrame-CyInstaller`, garde son chemin enregistré. Pour le changer, enregistrez puis fermez l’éditeur, sauvegardez projets, médias et fichiers placés près du programme hors des deux dossiers d’installation, puis utilisez le désinstalleur de cette copie en conservant **configuration et données**. Réinstallez dans le dossier normal ShaderixFrame vide ou dans l’emplacement choisi, puis vérifiez votre projet et vos réglages. Ne renommez pas un dossier installé et ne modifiez pas son reçu. Les paquets 0.15.0-alpha.4 corrigés réutilisent les mêmes binaires applicatifs et ne provoquent pas de montée de version automatique.
 
 Les installations et portables gérés utilisent **Help > Check for Updates**. Le moteur local **_cyinstall/** assure le choix de version, le téléchargement, les vérifications, la fermeture normale, la relance, la confirmation du démarrage et le retour arrière. **Plus tard** garde l’éditeur ouvert. Si du travail reste non enregistré, choisissez **Enregistrer**, **Abandonner** ou **Annuler** ; l’enregistrement inclut les brouillons imbriqués et son échec ou son annulation garde l’éditeur ouvert.
 

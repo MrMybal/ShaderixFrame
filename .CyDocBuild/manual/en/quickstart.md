@@ -7,7 +7,7 @@ parent: welcome
 previous: welcome#start
 next: workspaces
 order: 1
-revision: 6
+revision: 7
 ---
 
 **Goal:** edit an example, add a title and produce a movie. **Before you start:** have a working ShaderixFrame installation with the complete `examples/` folder, or your own supported media. Menu names below follow the default English interface.
@@ -27,6 +27,10 @@ revision: 6
 ```
 
 ## Installation and updates {#updates}
+
+Windows and `.run` setups propose a **ShaderixFrame** folder under the usual per-user programs parent. The folder page lets you choose another location where you have permission to install. The `.deb` keeps its fixed APT-managed program location.
+
+An existing installation, including one in `ShaderixFrame-CyInstaller`, stays at its recorded path. To change it, save and close the editor, back up projects, media and any files stored beside the program outside both installation folders, then use that copy's trusted uninstaller while keeping **configuration and data**. Install again into the empty normal ShaderixFrame folder or a chosen location and verify your saved project and settings. Do not rename an installed folder or edit its receipt. The corrected 0.15.0-alpha.4 packages reuse the same application binaries and do not cause an automatic version upgrade.
 
 Installed copies and managed portables use **Help > Check for Updates**. The local **_cyinstall/** engine handles version selection, downloads, verification, normal closure, relaunch, startup confirmation and rollback. Choosing **Later** keeps the editor open. If unsaved work remains, choose **Save**, **Discard** or **Cancel**; saving includes open nested drafts, and a failed/cancelled save keeps the editor open.
 

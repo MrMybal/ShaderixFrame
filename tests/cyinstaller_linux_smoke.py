@@ -29,7 +29,7 @@ env=dict(os.environ,CYI_SANDBOX=str(sandbox),CYI_RELEASES_DIR=str(a.releases.res
 base,next_version=a.base,a.next
 repo=a.releases.resolve()/'MrMybal/ShaderixFrame'
 old,new=repo/('v'+base),repo/('v'+next_version)
-install=home/'.local/opt/ShaderixFrame-CyInstaller'
+install=home/'.local/opt/ShaderixFrame'
 state=home/'.local/share/cyinstaller/apps/mrmybal.shaderixframe'
 exe=install/'ShaderixFrame';engine=install/'_cyinstall/cyinstall'
 children=[];indirect=[];handles=[]
@@ -169,7 +169,7 @@ try:
  # Drive the real setup GUI through its own screenshot/autopilot mode, in a fresh sandbox.
  ui_sandbox=work/'gui-sandbox';env['CYI_SANDBOX']=str(ui_sandbox)
  run([new/('ShaderixFrame-'+next_version+'-linux-x64-setup.run'),'--capture-dir',work/'setup-shots'],seconds=240)
- ui_install=ui_sandbox/'home/.local/opt/ShaderixFrame-CyInstaller'
+ ui_install=ui_sandbox/'home/.local/opt/ShaderixFrame'
  assert (ui_install/'ShaderixFrame').is_file() and list((work/'setup-shots').glob('*.png'))
  run([ui_install/'_cyinstall/cyinstall','--json','--yes','uninstall','--clean'])
  result={'passed':True,'platform':'linux-x64','base':base,'next':next_version,'github_cycle':True,'mcp_free':True,'real_business_render':True,'unsaved_work_preserved':True,'rollback_103_ui':True,'repair':True,'gui_setup':True,'uninstall':True}

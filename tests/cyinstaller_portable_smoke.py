@@ -166,7 +166,7 @@ def main():
     # A normal installation with the same app.id must remain untouched too.
     setup = old / f'ShaderixFrame-{args.base}-{platform}-setup{extension if windows else ".run"}'
     run([setup, '--silent'])
-    installed = (sandbox / 'LocalAppData/Programs' if windows else home / '.local/opt') / 'ShaderixFrame-CyInstaller'
+    installed = (sandbox / 'LocalAppData/Programs' if windows else home / '.local/opt') / 'ShaderixFrame'
     global_receipt = ((sandbox / 'LocalAppData/CyInstaller' if windows else home / '.local/share/cyinstaller')
                       / 'apps/mrmybal.shaderixframe/receipt.json')
     before_installed = global_receipt.read_bytes()

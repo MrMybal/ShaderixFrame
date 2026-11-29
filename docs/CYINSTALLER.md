@@ -1,5 +1,7 @@
 # CyInstaller installation and updates
 
+[Français](CYINSTALLER.fr.md)
+
 ShaderixFrame **0.15.0-alpha.4** uses the official CyInstaller **0.1.0**, revision
 `410d520`, for Windows x64, native Linux x64 and autonomous portable releases.
 The permanent application ID remains `mrmybal.shaderixframe`, the public release
@@ -51,7 +53,38 @@ These native XDG locations also apply to `.deb`: its package-owned receipt under
 `/opt/mrmybal.shaderixframe` deliberately has no per-user paths. The shared manifest
 declares the XDG alternatives as matching config/data/cache/log categories.
 
-The setup uses a separate `ShaderixFrame-CyInstaller` program directory by default.
+Windows and `.run` setups propose **ShaderixFrame** under the existing per-user
+programs parent (`%LOCALAPPDATA%/Programs/ShaderixFrame` on Windows and
+`~/.local/opt/ShaderixFrame` on Linux). The manifest omits `install.default_dir`
+to use `{programs}/{app.name}` and keeps `install.allow_custom_dir: true`.
+The folder page accepts another writable destination, subject to its permissions;
+Program Files is not required. Shortcuts and the uninstall display name remain
+**ShaderixFrame**. The native `.deb` retains its package-managed
+`/opt/mrmybal.shaderixframe` root and is installed/removed through APT.
+
+Changing this default does **not** relocate existing installations. An existing
+`ShaderixFrame-CyInstaller` installation remains valid and its own engine keeps
+using its recorded location. To change its location, use this controlled procedure:
+
+1. Save and close the editor and back up projects, media, settings and any files
+   stored in the program folder to a location outside both program directories.
+2. Run that installation's trusted maintenance/uninstaller. Keep **configuration
+   and data**. From the installation directory, use
+   `.\_cyinstall\cyinstall.exe --yes uninstall --clean --keep config,data` on
+   Windows or `./_cyinstall/cyinstall --yes uninstall --clean --keep config,data`
+   on Linux.
+3. Confirm the intended destination is empty without removing unidentified user
+   files. Run the corrected setup, retaining the same per-user scope, and select
+   the normal ShaderixFrame folder or another permitted location.
+4. Reopen the saved project and verify the retained settings and data before
+   retiring the backup. Never rename the installed folder or edit its receipt or
+   registry to simulate relocation.
+
+This packaging correction keeps version **0.15.0-alpha.4** and the validated
+application binaries. Existing copies do not receive a version upgrade solely
+from replacement release assets. Ordinary updates and repairs keep the recorded
+program directory; changing it requires the procedure above.
+
 An occupied first destination is refused. Preserve projects/media and back up
 settings before migration. After extracting a new managed portable or installing
 the new setup, explicitly copy known editing settings and recovery files:
@@ -87,7 +120,14 @@ may need relinking. `CyInstallerUpdate` can also open the embedded updater direc
 
 Use the pinned native CLI/UI pair. No `--key` parameter is accepted by this
 application's release wrapper; unrelated signing-key environment variables are
-removed from the child engine environment. Build the actual version first:
+removed from the child engine environment. For a packaging-only correction, reuse
+the validated release payload, refresh only its documents and pass `--app-dir`:
+
+```sh
+python tools/make_installer.py --app-dir path/to/payload --engine path/to/cyinstall --out dist/release/platform
+```
+
+Use `cyinstall.exe` on Windows. For a genuinely new application build:
 
 ```powershell
 python tools/make_installer.py --build-dir build/Release --engine path/to/cyinstall.exe --out dist/release/windows
@@ -117,7 +157,10 @@ update command, Later, unsaved-work closure protection, download, apply/relaunch
 `--cy-updated-from`, tampered payload rejection, retained settings/projects and
 rollback. Test two portables beside an installed copy, including
 move/update/move/rollback and the unaffected-copy check. Keep fixtures and control
-reports under ignored build directories.
+reports under ignored build directories. For a packaging-only correction, verify
+that `update --apply` reports the unchanged version as up to date and leaves its
+receipt and program directory intact. Test default/custom destinations and an
+explicit uninstall/reinstall retaining data to change a suffixed directory.
 
 ## Native Linux acceptance
 
