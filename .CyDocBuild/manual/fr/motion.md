@@ -4,13 +4,15 @@ title: Motion design et hiérarchie de widgets
 description: Construisez des compositions animées avec textes, formes, images et groupes.
 section: Guide utilisateur
 parent: composition
+previous: welcome#start
+next: titles
 order: 15
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Construisez des compositions animées avec textes, formes, images et groupes.
 
-## Utilisation {#usage}
+## Organiser et animer une hiérarchie de widgets {#usage}
 
 ```image
 {"id": "motion-image-1", "src": "assets/motion-design.png", "alt": "Hiérarchie de widgets, sélection du titre et composition rendue.", "controls": "minimal"}

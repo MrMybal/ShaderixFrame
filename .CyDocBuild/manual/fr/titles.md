@@ -4,13 +4,15 @@ title: Titres, sous-titres et styles
 description: Ajoutez des textes lisibles, bandeaux et sous-titres synchronisés.
 section: Guide utilisateur
 parent: motion
+previous: motion
+next: animation
 order: 16
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Ajoutez des textes lisibles, bandeaux et sous-titres synchronisés.
 
-## Utilisation {#usage}
+## Placer et mettre en forme titres et sous-titres {#usage}
 
 Add Title crée un clip texte sur une piste de titres disponible. Properties règle texte multiligne, police Windows installée, gras/italique, alignement, taille, couleur, contour, ombre et boîte de fond. Taille et valeurs proposées s’animent. Le menu offre styles classique, sous-titre jaune, boîte noire, cinéma et néon ; typewriter révèle les lettres progressivement.
 

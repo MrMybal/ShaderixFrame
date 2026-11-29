@@ -4,13 +4,15 @@ title: Glossaire et niveaux de traitement
 description: Distinguez timelines, graphes et cibles de traitement.
 section: Guide utilisateur
 parent: welcome
+previous: welcome#start
+next:
 order: 37
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Distinguez timelines, graphes et cibles de traitement.
 
-## Utilisation {#usage}
+## Identifier le signal et le périmètre de traitement {#usage}
 
 | Terme | Signification |
 | --- | --- |

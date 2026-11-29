@@ -4,13 +4,15 @@ title: Repères, régions et analyses
 description: Organisez le montage et créez chapitres ou coupes sur le rythme.
 section: Guide utilisateur
 parent: timeline
+previous: timeline
+next: multicam
 order: 28
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Organisez le montage et créez chapitres ou coupes sur le rythme.
 
-## Utilisation {#usage}
+## Repérer les régions et analyser les instants {#usage}
 
 M ajoute un repère à la tête. Il contient nom, note, couleur et durée de région facultative. Glissez-le sur la règle ; double-clic renomme. Markers propose vignettes, navigation, CSV et images rendues. Une région définit la zone de travail ou s’exporte séparément.
 

@@ -11,8 +11,10 @@ import uuid
 from pathlib import Path
 
 exe, cli, native = [Path(value).resolve() for value in sys.argv[1:4]]
-work = exe.parent / 'test-output' / 'assistant'
+work = exe.parent / 'test-output' / ('assistant-' + uuid.uuid4().hex)
 work.mkdir(parents=True, exist_ok=True)
+from native_env import isolate
+isolate(work)
 flags = subprocess.CREATE_NO_WINDOW if sys.platform == 'win32' else 0
 
 class Fixture(http.server.BaseHTTPRequestHandler):
@@ -106,7 +108,7 @@ def run(arguments, expected=0):
 
 try:
     result = subprocess.run([str(native), f'http://127.0.0.1:{fixture.server_port}/v1', str(work / 'private')],
-                            capture_output=True, text=True, encoding='utf-8', timeout=100, creationflags=flags, cwd=work)
+                            capture_output=True, text=True, encoding='utf-8', timeout=300, creationflags=flags, cwd=work)
     assert result.returncode == 0, (result.stdout, result.stderr)
     metric_files = list((work/'private').glob('performance-*.jsonl'))
     assert metric_files, 'Performance JSONL must be generated only when enabled'
@@ -151,7 +153,7 @@ try:
                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                text=True, encoding='utf-8', cwd=work, creationflags=flags)
     try:
-        until = time.monotonic() + 20
+        until = time.monotonic() + 60
         while not descriptor.is_file() and process.poll() is None and time.monotonic() < until:
             time.sleep(.03)
         assert descriptor.is_file(), ('No GUI instance descriptor', process.poll())

@@ -12,7 +12,7 @@ static std::string processToken(HANDLE process) {
 static Json readRecovery(const std::filesystem::path &file) {
     std::string text, error;
     Json json;
-    if (!sx::ReadTextFile(sx::Narrow(file.wstring()), text) || !Json::Parse(text, json, &error))
+    if (!sx::ReadTextFile(sx::PathText(file), text) || !Json::Parse(text, json, &error))
         throw std::runtime_error("Unable to read the recovery file");
     Project::fromJson(json);
     if (!json["recovery"].IsObject())
@@ -42,7 +42,7 @@ void Recovery::capture(const Project &p, const std::string &originalPath, double
     meta["time"] = std::clamp(time, 0., p.duration);
     meta["processId"] = sx::u32(GetCurrentProcessId());
     meta["processToken"] = processToken(GetCurrentProcess());
-    AtomicFile output(sx::Narrow(current.wstring()));
+    AtomicFile output(sx::PathText(current));
     {
         std::ofstream file(output.path(), std::ios::binary);
         file << json.Dump(2);
@@ -90,7 +90,7 @@ std::vector<RecoveryEntry> Recovery::list() const {
 }
 Project Recovery::restore(const RecoveryEntry &entry) const {
     readRecovery(entry.file);
-    return Project::load(sx::Narrow(entry.file.wstring()));
+    return Project::load(sx::PathText(entry.file));
 }
 void Recovery::discard(const RecoveryEntry &entry) const {
     auto resolved = std::filesystem::weakly_canonical(entry.file);

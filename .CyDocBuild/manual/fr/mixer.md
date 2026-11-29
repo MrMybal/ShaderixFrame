@@ -4,13 +4,15 @@ title: Mixeur, bus et envois
 description: Routez le son entre pistes, bus d’effets partagés et master.
 section: Guide utilisateur
 parent: audio-edit
+previous: audio-edit
+next: devices
 order: 24
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Routez le son entre pistes, bus d’effets partagés et master.
 
-## Utilisation {#usage}
+## Suivre pistes, bus et envois jusqu’au master {#usage}
 
 ```image
 {"id": "mixer-image-1", "src": "assets/audio-mixer.png", "alt": "Tranches de piste, bus, auxiliaire et master.", "controls": "minimal"}
@@ -18,7 +20,7 @@ Routez le son entre pistes, bus d’effets partagés et master.
 Tranches de piste, bus, auxiliaire et master.
 
 ```diagram
-{"type": "flow", "title": "Gain / pan du clip → DSP / fader piste → Bus / master → Sortie audio → Envoi / réverbération", "nodes": [{"id": "node-0", "label": "Gain / pan du clip", "x": 15, "y": 20, "width": 160}, {"id": "node-1", "label": "DSP / fader piste", "x": 245, "y": 20, "width": 170}, {"id": "node-2", "label": "Bus / master", "x": 490, "y": 20, "width": 160}, {"id": "node-3", "label": "Sortie audio", "x": 715, "y": 20, "width": 170}, {"id": "node-4", "label": "Envoi / réverbération", "x": 245, "y": 145, "width": 170}], "edges": [{"from": "node-0", "to": "node-1"}, {"from": "node-1", "to": "node-2"}, {"from": "node-2", "to": "node-3"}, {"from": "node-0", "to": "node-4"}, {"from": "node-4", "to": "node-2"}]}
+{"type": "flow", "title": "Signal audio dans le mixeur", "nodes": [{"id": "node-0", "label": "Gain / pan du clip", "x": 15, "y": 20, "width": 160}, {"id": "node-1", "label": "DSP / fader piste", "x": 245, "y": 20, "width": 170}, {"id": "node-2", "label": "Bus / master", "x": 490, "y": 20, "width": 160}, {"id": "node-3", "label": "Sortie audio", "x": 715, "y": 20, "width": 170}, {"id": "node-4", "label": "Envoi / réverbération", "x": 245, "y": 145, "width": 170}], "edges": [{"from": "node-0", "to": "node-1"}, {"from": "node-1", "to": "node-2"}, {"from": "node-2", "to": "node-3"}, {"from": "node-0", "to": "node-4"}, {"from": "node-4", "to": "node-2"}], "description": "Suivez le chemin stéréo principal des clips vers la piste, le bus puis le master. Les envois auxiliaires peuvent ajouter des chemins parallèles, absents de cette chaîne simplifiée."}
 ```
 
 ```steps

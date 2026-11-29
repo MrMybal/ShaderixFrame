@@ -4,13 +4,15 @@ title: LUT 1D, 2D et 3D
 description: Importez des tables de couleurs dans les traitements de clip, piste, calques ou conteneur.
 section: Guide utilisateur
 parent: grading
+previous: scopes
+next: precision
 order: 21
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Importez des tables de couleurs dans les traitements de clip, piste, calques ou conteneur.
 
-## Utilisation {#usage}
+## Importer et placer une table de correspondance {#usage}
 
 Les entrées prises en charge comprennent .cube 1D/3D, tables image RG 2D et atlas représentant une table 3D. Apply LUT File dans Effects Browser ajoute une correction native ; les commandes LUT de Color Grading et les nœuds LUT des graphes la placent à différents niveaux. Un conteneur utilise les mêmes nœuds.
 

@@ -4,13 +4,15 @@ title: Loudness and mastering checks
 description: Measure the complete mix and avoid confusing peak level with perceived loudness.
 section: User guide
 parent: mixer
+previous: dsp
+next: export
 order: 31
-revision: 3
+revision: 4
 ---
 
 Measure the complete mix and avoid confusing peak level with perceived loudness.
 
-## Using this feature {#usage}
+## Measure the mix before delivery {#usage}
 
 LUFS describes measured program loudness; dBTP describes true peak. A short transient can reach the peak ceiling while dialogue remains quiet. Clip peak normalization is different from measuring and normalizing the complete program. Use the full intended delivery interval for meaningful integrated measurements.
 

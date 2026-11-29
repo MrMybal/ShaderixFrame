@@ -3,7 +3,9 @@
 #include "../../.CyDocBuild/vendor/cydoc/cydoc_link.hpp"
 #include <windows.h>
 #include <shellapi.h>
+#ifdef _WIN32
 #include <shlwapi.h>
+#endif
 #include <algorithm>
 #include <set>
 
@@ -15,6 +17,7 @@ HelpDocumentation::HelpDocumentation(std::function<bool(const std::string &)> la
     };
 }
 std::string HelpDocumentation::fileUrl(const std::filesystem::path &file) {
+#ifdef _WIN32
     auto path = std::filesystem::absolute(file).wstring();
     DWORD count = 4096;
     std::wstring result(count, L'\0');
@@ -26,6 +29,13 @@ std::string HelpDocumentation::fileUrl(const std::filesystem::path &file) {
     if (FAILED(status)) return {};
     result.resize(count);
     return sx::Narrow(result);
+#else
+    const auto path=std::filesystem::absolute(file).generic_string();
+    constexpr char hex[]="0123456789ABCDEF";
+    std::string url="file://";
+    for(unsigned char c:path){if((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c=='/'||c=='-'||c=='_'||c=='.'||c=='~')url+=char(c);else{url+='%';url+=hex[c>>4];url+=hex[c&15];}}
+    return url;
+#endif
 }
 std::string HelpDocumentation::url(const std::filesystem::path &application, const std::string &requested,
                                    const std::string &language, const std::string &anchor, State state) {
@@ -34,7 +44,7 @@ std::string HelpDocumentation::url(const std::filesystem::path &application, con
     std::string raw;
     sx::Json manifest;
     if (!std::filesystem::is_regular_file(root / "Documentation.html") ||
-        !sx::ReadTextFile(sx::Narrow((root / "DocData/manifest.json").wstring()), raw) ||
+        !sx::ReadTextFile(sx::PathText((root / "DocData/manifest.json")), raw) ||
         !sx::Json::Parse(raw, manifest) || manifest["schemaVersion"].I() != 1) {
         failure = "CyDoc help is unavailable. Restore the complete Documentation folder from the application package.";
         return {};

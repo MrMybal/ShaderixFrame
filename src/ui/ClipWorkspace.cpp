@@ -49,7 +49,7 @@ void Editor::openClipEditor(Id id, bool discard) {
             clipSession->selectClip(t.clips.front().id);
             break;
         }
-    clipWorkspace = std::make_unique<Editor>(*clipSession, root);
+    clipWorkspace = std::make_unique<Editor>(*clipSession, root, configRoot);
     clipWorkspace->panelSuffix = panelSuffix + "##clip:" + std::to_string(id);
     for (auto &[name, open] : clipWorkspace->panels)
         open = name == "Composition" || name == "Timeline" || name == "Layer Graph" ||

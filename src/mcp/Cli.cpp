@@ -1,12 +1,17 @@
 #include "mcp/Cli.h"
 #include "mcp/Automation.h"
+#include "update/Installer.h"
 #include <fstream>
 #include <iostream>
 #include <mfapi.h>
+#ifndef _WIN32
+#include <csignal>
+#endif
 
 namespace sf {
 namespace {
 std::atomic<bool> consoleStopping = false;
+#ifdef _WIN32
 BOOL WINAPI consoleControl(DWORD event) {
     if (event == CTRL_C_EVENT || event == CTRL_BREAK_EVENT || event == CTRL_CLOSE_EVENT) {
         consoleStopping = true;
@@ -14,6 +19,10 @@ BOOL WINAPI consoleControl(DWORD event) {
     }
     return FALSE;
 }
+#else
+void consoleSignal(int) { consoleStopping = true; }
+void consoleControl(bool enabled) { std::signal(SIGINT,enabled?consoleSignal:SIG_DFL);std::signal(SIGTERM,enabled?consoleSignal:SIG_DFL); }
+#endif
 } // namespace
 int runCli(const std::vector<std::string> &arguments, const std::filesystem::path &root) {
     using J = cymcp::Json;
@@ -171,10 +180,14 @@ int runCli(const std::vector<std::string> &arguments, const std::filesystem::pat
                 session.projectPath = project;
             }
             if (command == "invoke" || command == "mcp" || command == "serve") {
+#ifdef _WIN32
                 session.renderer.initialize();
+#endif
                 session.renderer.library.scan(root);
             }
-            auto options = AutomationOptions::load(sx::Utf8Path(config));
+            auto installation = Installation::read(root);
+            auto options = AutomationOptions::load(sx::Utf8Path(config),
+                installation.managed ? installation.config / "Assistant" : std::filesystem::path{});
             if (!profile.empty()) {
                 options.accessProfile = AutomationOptions::parseProfile(profile);
                 options.explicitProfile = true;
@@ -229,7 +242,11 @@ int runCli(const std::vector<std::string> &arguments, const std::filesystem::pat
                         done = true;
                     });
                 consoleStopping = false;
+                #ifdef _WIN32
                 SetConsoleCtrlHandler(consoleControl, TRUE);
+#else
+                consoleControl(true);
+#endif
                 try {
                     while (!done && !consoleStopping) {
                         automation.pump();
@@ -239,20 +256,36 @@ int runCli(const std::vector<std::string> &arguments, const std::filesystem::pat
                 } catch (...) {
                     automation.stop();
                     if (input.joinable()) {
-                        CancelSynchronousIo(input.native_handle());
+                        #ifdef _WIN32
+                    CancelSynchronousIo(input.native_handle());
+#else
+                    sfCancelStdio();
+#endif
                         input.join();
                     }
-                    SetConsoleCtrlHandler(consoleControl, FALSE);
+                    #ifdef _WIN32
+                SetConsoleCtrlHandler(consoleControl, FALSE);
+#else
+                consoleControl(false);
+#endif
                     throw;
                 }
                 if (input.joinable() && consoleStopping)
+                    #ifdef _WIN32
                     CancelSynchronousIo(input.native_handle());
+#else
+                    sfCancelStdio();
+#endif
                 automation.stop();
                 if (input.joinable())
                     input.join();
                 if (failure)
                     std::rethrow_exception(failure);
+                #ifdef _WIN32
                 SetConsoleCtrlHandler(consoleControl, FALSE);
+#else
+                consoleControl(false);
+#endif
             }
         }
     } catch (const std::exception &error) {

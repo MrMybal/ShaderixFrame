@@ -1,6 +1,13 @@
 # Building ShaderixFrame
 
-Use Windows 10/11 x64, Visual Studio 2022 C++ x64 tools, CMake, Ninja and Python 3.
+For native Linux, see [LINUX.md](LINUX.md).
+
+For Windows, use Windows 10/11 x64, Visual Studio 2022 C++ x64 tools, CMake, Ninja and Python 3.
+CyMCPSDK 0.7.5 also requires a CMake-discoverable libcurl development installation.
+For portable Windows binaries, use x64 static libcurl built with the same `/MT`
+runtime and Schannel TLS backend. Set `$env:CURL_ROOT = 'path/to/curl-prefix'`
+before `build.bat`, or pass `-DCURL_ROOT=path/to/curl-prefix` to CMake. The SDK
+itself is always compiled from the pinned sources; no prebuilt SDK library is used.
 Node.js 22+ generates the local CyDoc documentation. Reading the installed help does
 not require Node, npm, a web server or Internet access. Generation uses the pinned
 CyDoc archive and the locked packages in `.CyDocBuild/package-lock.json`:
@@ -20,7 +27,7 @@ projects are read only; video-specific code and English labels live in adapters.
 
 ## Complete alpha from corresponding source
 
-Download `ShaderixFrame-0.15.0-alpha.2-source.zip` from the matching GitHub prerelease.
+Download `ShaderixFrame-0.15.0-alpha.4-source.zip` from the matching GitHub prerelease.
 It includes this repository and the exact JUCE 8.0.15 dependency. Extract it and
 open an x64 Visual Studio developer terminal in `ShaderixFrame-source`:
 
@@ -29,7 +36,7 @@ python tools/prepare_dependencies.py --audio-only
 cmake -S . -B build/Release -G Ninja -DCMAKE_BUILD_TYPE=Release -DSF_BUILD_VST3_WORKER=ON -DSF_JUCE_SOURCE_DIR="$PWD/juce"
 cmake --build build/Release --target ShaderixFrame ofx_gain
 python tools/package.py --archive-only
-python tools/make_installer.py
+python tools/make_installer.py --engine path/to/cyinstall.exe
 ```
 
 `SF_BUILD_VST3_WORKER=ON` rebuilds the locked CyDAW IPC-4 worker locally. It does not
@@ -87,6 +94,7 @@ upstream fingerprints remain available for the original binary.
 ## Modular CyUI
 
 The pinned source is included in `vendor/cyui`; no network download is required.
+CyUI 1.3.0 is pinned to `1e9ed1f5fb6981fb54644184766c44a3cb93691e`.
 `cyui.lock.json` records the exact revision and SHA-256 of every vendored file.
 The application supplies its existing Dear ImGui 1.93 docking target through
 `CYUI_IMGUI_TARGET`. CyUI's bundled ImGui is deliberately omitted.
@@ -121,31 +129,50 @@ python tools/sync_cyui.py --source path/to/CyUI --revision FULL_40_CHARACTER_COM
 The tool reads a Git archive, rejects modified current snapshots, saves the old
 snapshot under ignored `vendor-history/`, and refreshes the lock. It never writes
 to the source checkout. Run the clean build and all compatibility tests after an
-update. The native backend still supports Windows 10/11 only; this migration does
-not add a Linux/macOS backend.
+update. Windows uses native D3D11. See [LINUX.md](LINUX.md) for the native Linux
+backend and its prerequisites. macOS is not supported.
 
 ## CyMCPSDK assistant and command transports
 
-`vendor/cymcp` is a selected, unmodified build-source snapshot of CyMCPSDK 0.7.1,
-revision `34d4bcae126bc83d1a2925b5047dac36e3d09d92`, recorded in `cymcp.lock.json`.
-It was imported read-only from the local source checkout. CyUI remains version
-1.2.0 but is updated to `6ef01cfcdb197f3a89d64618ce5ef8818c704728` for ChatUI's
-composer/transcript API. Upstream repositories are not changed.
+`vendor/cymcp` is a selected, unmodified build-source snapshot of CyMCPSDK 0.7.5,
+revision `35d2d4fd85982d3d0ba278594e85fa37f325b4f2`, recorded in `cymcp.lock.json`.
+It was imported read-only from the local source checkout. CyUI 1.3.0 is pinned to
+`1e9ed1f5fb6981fb54644184766c44a3cb93691e`, including ChatUI's composer/transcript
+API. Upstream repositories are not changed.
 
-Core, Platform, Http, MCP, AI and ChatUI compile from source. Local engine installation,
+Core, Platform, Http, MCP, AI, Local and ChatUI compile from source. LocalEngine
+launches an explicitly configured llama-server against a shared GGUF. Engine installation,
 SDK examples/tests/benchmarks and its standalone GUI are disabled. Local model
 services remain available through the HTTP providers without bundling engines or
 weights. ChatUI reuses the existing ImGui target and CyUI DocumentViews.
+
+CyModelHub client 0.1.2 is a selected MIT source snapshot in `vendor/cymodelhub`,
+pinned by `cymodelhub.lock.json`. CMake adds it as a client-only subproject;
+`frame_models` links `CyModelHub::Client` and the SDK's `CyMCP::Local` launcher.
+The Hub service/app/tests remain disabled and no dependencies are downloaded.
+See [CYMODELHUB.md](CYMODELHUB.md) for configuration and isolated service tests.
+The HTTP server publishes public identity at `/.well-known/cymcp`, including
+the active profile's `requiresToken`. The advertised version matches MCP's
+`serverInfo.version` (the SDK server version); `status.version` identifies the
+application build. The separate MCP handler retains `/v1`'s existing profile
+policy. Port enumeration and scanning belong to CyMCPHub.
 
 Verify the pinned snapshots and build in a separate x64 VS developer terminal:
 
 ```powershell
 python tools/sync_cymcp.py --check
 python tools/sync_cyui.py --check
+$env:CURL_ROOT = 'path/to/curl-prefix'
 cmake -S . -B build/AssistantRelease -G Ninja -DCMAKE_BUILD_TYPE=Release -DSF_BUILD_VST3_WORKER=OFF -DSF_BUILD_AUDIO_QUALITY_TESTS=OFF
 cmake --build build/AssistantRelease --parallel 4
 ctest --test-dir build/AssistantRelease --output-on-failure
 ```
+
+`mcp_access_profiles` calls the compiled SDK `probe_local_mcp` against real editor
+processes, checks public identity and `/v1`/`/mcp` calls in every profile. To also
+check CyMCPHub's own listener scan, set `$env:SF_CYMCP_HUB` to a recent
+`CyMCPHubMcp.exe` before running that test. The test leaves saved user profiles
+alone and uses a temporary application configuration directory.
 
 This does not run a GitHub workflow. `assistant_end_to_end` uses local SSE and MCP
 fixtures, the real chat controller, the console executable and hidden real GUI
@@ -191,4 +218,8 @@ After committing the reviewed release, generate its corresponding-source ZIP wit
 checkout is unavailable, `--juce-archive path/to/prior-corresponding-source.zip`
 reuses only the exact locked JUCE sources after verifying every dependency file
 against the prior archive's source manifest. The application source always comes
-from the current commit. Build the installer with `python tools/make_installer.py`.
+from the current commit. Generate the complete GitHub-mode CyInstaller release with
+`python tools/make_installer.py --build-dir build/AssistantRelease`.
+No signing key is used. Pass a verified engine matching the platform lock.
+See [CyInstaller integration](CYINSTALLER.md)
+for the engine fingerprint, first migration, acceptance test and release process.

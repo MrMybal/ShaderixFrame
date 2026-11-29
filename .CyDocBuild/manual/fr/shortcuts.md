@@ -4,13 +4,15 @@ title: Référence clavier et souris
 description: Raccourcis initiaux, actions selon le contexte et personnalisation.
 section: Guide utilisateur
 parent: workspaces
+previous: workspaces
+next:
 order: 34
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Raccourcis initiaux, actions selon le contexte et personnalisation.
 
-## Utilisation {#usage}
+## Utiliser et personnaliser les raccourcis contextuels {#usage}
 
 | Action | Raccourci initial |
 | --- | --- |

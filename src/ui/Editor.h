@@ -24,6 +24,11 @@ class Editor {
     friend class UiAutomation;
   public:
     std::function<void()> assistantPanel;
+    std::function<void()> checkForUpdates, closeApproved;
+    void requestClose() {
+        if (s.dirty || hasClipDrafts()) closePrompt = true;
+        else if (closeApproved) closeApproved();
+    }
     void showAssistant() { panels["Assistant"]=true; }
     // Workspaces, as CyDAW's application modes.
     enum class Mode { Edit, Effects, Motion, Color, Audio, Deliver };
@@ -121,7 +126,9 @@ class Editor {
     Session &s;
     Protocol protocol;
     AudioOutput audio;
-    std::filesystem::path root;
+    std::filesystem::path root, configRoot;
+    bool closePrompt = false;
+    void closeDialog();
     float zoom = 55;
     double scroll = 0;
     bool snap = true, loop = false, layoutReady = false, exportsFocus = false, exportWorkArea = true;
@@ -514,7 +521,8 @@ class Editor {
     void editCheckpoint(const Project &before);
 
   public:
-    Editor(Session &session, std::filesystem::path base) : s(session), protocol(s), root(std::move(base)) {}
+    Editor(Session &session, std::filesystem::path base, std::filesystem::path configuration = {})
+        : s(session), protocol(s), root(std::move(base)), configRoot(configuration.empty() ? root : std::move(configuration)) {}
     void draw();
     void showManual(const std::string &topic = {}, const std::string &language = {},
                     const std::string &anchor = {}, HelpDocumentation::State state = {}) {

@@ -4,13 +4,15 @@ title: Effects browser and Shaderixel library
 description: Find and apply effects, blends, generators, transitions and audio devices.
 section: User guide
 parent: composition
+previous: shaders
+next: grading
 order: 13
-revision: 3
+revision: 4
 ---
 
 Find and apply effects, blends, generators, transitions and audio devices.
 
-## Using this feature {#usage}
+## Find an effect and choose its target {#usage}
 
 The embedded Shaderixel catalogue contains 406 effects and generators. Shaderixel Library searches names/categories; Effects Browser provides cards with background-rendered previews, including blend and transition families and CyDAW audio effects. Preview on selected clip evaluates cards against the actual selection rather than the reference scene.
 

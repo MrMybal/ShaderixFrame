@@ -789,14 +789,18 @@ int main(int argc, char **argv) {
                         std::abs(renderer.readback().pixels[2] - 188) < 2,
                     "Linear-light alpha composition produces the expected sRGB display value");
         }
-        auto vstFixture =
-            root /
-            "vendor/cydaw2/build/desktop-asio/CyDAWTestGain_artefacts/Release/VST3/CyDAW Test Gain.vst3";
-        if (std::filesystem::is_regular_file(vstFixture / "Contents/x86_64-win/CyDAW Test Gain.vst3")) {
-            sf::IsolatedAudio vst(
-                "vst3", sx::Narrow((root / "vendor/cydaw2/build/desktop-asio/CyDAWTestGain_artefacts/Release/"
-                                           "VST3/CyDAW Test Gain.vst3")
-                                       .wstring()));
+#ifdef _WIN32
+        const char *configured=getenv("SF_VST3_TEST_PLUGIN");
+        auto vstFixture = configured ? sx::Utf8Path(configured) : root / "vendor/cydaw2/build/desktop-asio/CyDAWTestGain_artefacts/Release/VST3/CyDAW Test Gain.vst3";
+        bool haveVst=configured ? std::filesystem::is_directory(vstFixture) : std::filesystem::is_regular_file(vstFixture / "Contents/x86_64-win/CyDAW Test Gain.vst3");
+#else
+        const char *configured=getenv("SF_VST3_TEST_PLUGIN");
+        auto vstFixture=configured?sx::Utf8Path(configured):std::filesystem::path{};
+        bool haveVst=configured!=nullptr;
+        if(haveVst)require(std::filesystem::is_directory(vstFixture),"Configured native VST3 fixture exists");
+#endif
+        if (haveVst) {
+            sf::IsolatedAudio vst("vst3", sx::PathText(vstFixture));
             auto original = vst.parameters();
             vst.setParameter(0, .2f);
             auto state = vst.state();
@@ -812,10 +816,7 @@ int main(int argc, char **argv) {
             sf::Session session;
             sf::Protocol protocol(session);
             sf::Json add = parse("{\"scope\":\"master\",\"kind\":\"vst3\"}");
-            add["path"] = sx::Narrow(
-                (root /
-                 "vendor/cydaw2/build/desktop-asio/CyDAWTestGain_artefacts/Release/VST3/CyDAW Test Gain.vst3")
-                    .wstring());
+            add["path"] = sx::PathText(vstFixture);
             auto added = protocol.execute("add_external_audio", add);
             auto target = parse("{\"scope\":\"master\",\"effect\":0}");
             target["effect"] = added["effect"];

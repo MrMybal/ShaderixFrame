@@ -4,13 +4,15 @@ title: Keyboard and mouse reference
 description: Default bindings, context-sensitive actions and customization.
 section: User guide
 parent: workspaces
+previous: workspaces
+next:
 order: 34
-revision: 3
+revision: 4
 ---
 
 Default bindings, context-sensitive actions and customization.
 
-## Using this feature {#usage}
+## Use and customize contextual shortcuts {#usage}
 
 | Action | Default |
 | --- | --- |

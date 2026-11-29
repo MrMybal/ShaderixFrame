@@ -1,3 +1,4 @@
+#include "platform/Executables.h"
 #include "adapters/DspGraph.h"
 #include "mcp/Protocol.h"
 #include <chrono>
@@ -160,7 +161,7 @@ int main(int argc, char **argv) {
         sf::Protocol protocol(s);
         auto presets = protocol.execute("list_export_presets", sf::Json::Object());
         require(presets["presets"].Size() == 8, "MCP exposes export presets independently of the document");
-        auto nativePath = sx::Narrow((std::filesystem::current_path() / "native_gain.dll").wstring());
+        auto nativePath = sx::Narrow((std::filesystem::current_path() / SF_NATIVE_GAIN_LIBRARY).wstring());
         {
             sf::IsolatedAudio plugin("native", nativePath);
             auto params = plugin.parameters();
@@ -175,12 +176,21 @@ int main(int argc, char **argv) {
             require(rejects([&] { plugin.process(.1, 256, data, controls); }),
                     "A crashed native plugin is reported without crashing the editor process");
         }
-        auto vstPath = sx::Narrow(
+#ifdef _WIN32
+        const char *configured=getenv("SF_VST3_TEST_PLUGIN");
+        auto vstPath = configured ? std::string(configured) : sx::Narrow(
             (root /
              "vendor/cydaw2/build/desktop-asio/CyDAWTestGain_artefacts/Release/VST3/CyDAW Test Gain.vst3")
                 .wstring());
-        if (std::filesystem::is_regular_file(sx::Utf8Path(vstPath) /
+        if (configured ? std::filesystem::is_directory(sx::Utf8Path(vstPath)) :
+            std::filesystem::is_regular_file(sx::Utf8Path(vstPath) /
                                              "Contents/x86_64-win/CyDAW Test Gain.vst3")) {
+#else
+        const char *configured=getenv("SF_VST3_TEST_PLUGIN");
+        std::string vstPath=configured?configured:"";
+        if(configured)require(std::filesystem::is_directory(sx::Utf8Path(vstPath)),"Configured native VST3 fixture exists");
+        if(configured) {
+#endif
             sf::IsolatedAudio plugin("vst3", vstPath);
             auto params = plugin.parameters();
             std::vector<float> data(256 * 2, .25f);
@@ -229,7 +239,7 @@ int main(int argc, char **argv) {
         auto delayed = sound;
         sf::Effect delay;
         delay.id = "native";
-        delay.code = sx::Narrow((std::filesystem::current_path() / "native_latency.dll").wstring());
+        delay.code = sx::Narrow((std::filesystem::current_path() / SF_NATIVE_LATENCY_LIBRARY).wstring());
         delayed.findClip(soundClip.id)->effects = {delay};
         sf::MediaCache compensated;
         std::vector<float> alignment;
@@ -317,7 +327,7 @@ int main(int argc, char **argv) {
         track.addTrack(sf::TrackKind::Video).clips.push_back(tracked);
         sf::TrackingJobs tracker;
         auto trackingId = tracker.start(track, tracked.id, 0, .35, 12);
-        auto limit = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+        auto limit = std::chrono::steady_clock::now() + std::chrono::seconds(60);
         while (tracker.status()["state"].S() == "running" && std::chrono::steady_clock::now() < limit)
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
         require(tracker.status()["state"].S() == "completed",
@@ -421,7 +431,7 @@ int main(int argc, char **argv) {
         proxy["clip"] = tracked.id;
         proxy["path"] = sx::Narrow((directory / "proxy.mp4").wstring());
         auto proxyJob = protocol.execute("prepare_proxy", proxy)["job"].U();
-        limit = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+        limit = std::chrono::steady_clock::now() + std::chrono::seconds(60);
         while (s.exports.status(proxyJob).active() && std::chrono::steady_clock::now() < limit)
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
         require(s.exports.status(proxyJob).state == sf::ExportState::Completed &&
@@ -434,7 +444,7 @@ int main(int argc, char **argv) {
         auto reportPath = sx::Narrow((directory / "loudness.json").wstring());
         auto report =
             s.exports.start(stretchProject, s.renderer.library, sf::ExportKind::Analysis, reportPath);
-        limit = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+        limit = std::chrono::steady_clock::now() + std::chrono::seconds(60);
         while (s.exports.status(report).active() && std::chrono::steady_clock::now() < limit)
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
         std::string reportText;

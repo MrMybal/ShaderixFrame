@@ -4,13 +4,15 @@ title: Timeline, tracks and navigation
 description: Read the arrangement and navigate from sequence level down to individual frames and samples.
 section: User guide
 parent: welcome
+previous: source
+next: editing
 order: 6
-revision: 3
+revision: 4
 ---
 
 Read the arrangement and navigate from sequence level down to individual frames and samples.
 
-## Using this feature {#usage}
+## Navigate time and organize tracks {#usage}
 
 ```image
 {"id": "timeline-image-1", "src": "assets/editing.png", "alt": "The final-frame filmstrip sits above the video and audio tracks.", "controls": "minimal", "annotations": [{"id": "navigator", "type": "rect", "x": 0.31, "y": 0.54, "toX": 0.77, "toY": 0.59, "label": "Navigation strip"}]}

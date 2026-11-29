@@ -93,6 +93,7 @@ int main(int argc, char **argv) {
         preview.render(p, previewMedia, .05, 320, 180);
         auto rendered = preview.readback();
         auto done = wait(jobs, id);
+        if(!done.error.empty())std::cerr << "Background export error: " << done.error << std::endl;
         require(done.state == sf::ExportState::Completed && done.progress == 1 && done.error.empty() &&
                     done.elapsed > 0,
                 "Worker with its own COM/GPU runtime completes the export");

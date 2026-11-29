@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "platform": "linux-x64",
+  "dependencies": {
+    "dxvk-native": {
+      "version": "2.6.1",
+      "url": "https://github.com/doitsujin/dxvk/releases/download/v2.6.1/dxvk-native-2.6.1-steamrt-sniper.tar.gz",
+      "sha256": "4cafe5dedee81115105bc181c2ae1ac001563ee75668f00de5fab18d0e5a4479",
+      "license": "Zlib",
+      "integration": "Native source build of DXGI/D3D11; SDL2 unknown-refresh fallback; no Wine",
+      "source_url": "https://codeload.github.com/doitsujin/dxvk/tar.gz/refs/tags/v2.6.1",
+      "source_sha256": "5910f74c79e0c519cb7749bd583b4676f2060b521828ff4696448beafa34e8f9",
+      "submodules": [
+        {
+          "name": "directx",
+          "repository": "https://github.com/Joshua-Ashton/mingw-directx-headers",
+          "revision": "9df86f2341616ef1888ae59919feaa6d4fad693d",
+          "url": "https://codeload.github.com/Joshua-Ashton/mingw-directx-headers/tar.gz/9df86f2341616ef1888ae59919feaa6d4fad693d",
+          "path": "include/native/directx",
+          "sha256": "9c1b8bbfd2d6c758fac4d93c2808a46bc1eee429fe656b4f21b29e02615aa8aa"
+        },
+        {
+          "name": "vulkan",
+          "repository": "https://github.com/KhronosGroup/Vulkan-Headers",
+          "revision": "234c4b7370a8ea3239a214c9e871e4b17c89f4ab",
+          "url": "https://codeload.github.com/KhronosGroup/Vulkan-Headers/tar.gz/234c4b7370a8ea3239a214c9e871e4b17c89f4ab",
+          "path": "include/vulkan",
+          "sha256": "b5dc57fc79fade0a2bc563bdbacf4f0902d0144c5ba85e9e162ab2995f9ac2ea"
+        },
+        {
+          "name": "spirv",
+          "repository": "https://github.com/KhronosGroup/SPIRV-Headers",
+          "revision": "8b246ff75c6615ba4532fe4fde20f1be090c3764",
+          "url": "https://codeload.github.com/KhronosGroup/SPIRV-Headers/tar.gz/8b246ff75c6615ba4532fe4fde20f1be090c3764",
+          "path": "include/spirv",
+          "sha256": "cfeed5f9a97d12a9761a26e7f5bd10fedb1a8ce92033075151ae3bc7206fc229"
+        },
+        {
+          "name": "display-info",
+          "repository": "https://github.com/doitsujin/libdisplay-info",
+          "revision": "275e6459c7ab1ddd4b125f28d0440716e4888078",
+          "url": "https://codeload.github.com/doitsujin/libdisplay-info/tar.gz/275e6459c7ab1ddd4b125f28d0440716e4888078",
+          "path": "subprojects/libdisplay-info",
+          "sha256": "c83c3e600f90a3ac98932e9259de62ad8ad3a65dd5efb1d2abcb1e4d1c8f494a"
+        }
+      ],
+      "patch": "tools/patches/dxvk-native-2.6.1-refresh.patch",
+      "patch_sha256": "bc92f5a3ab04d92372c81f314402974697638adfe7e0a966353c13157a46a37c"
+    },
+    "vkd3d": {
+      "version": "2.2",
+      "url": "https://dl.winehq.org/vkd3d/source/vkd3d-2.2.tar.xz",
+      "sha256": "6f8cdbfc52e36eb74ab6aff42b1e958c3d9af912ab8f23d16d63711f2bab051b",
+      "license": "LGPL-2.1-or-later",
+      "integration": "Native source build; libvkd3d-shader C API with host-owned System V blobs",
+      "patch": "tools/patches/vkd3d-2.2-conditional-budget.patch",
+      "patch_sha256": "a12b5ca47c810b04939b414f0dac81efb49a4801db89f3fd6db757ed8cfe83f0"
+    },
+    "juce": {
+      "version": "8.0.15",
+      "revision": "91ad83ae34a81e0833b1a2b0866f54846370ae53",
+      "url": "https://codeload.github.com/juce-framework/JUCE/tar.gz/91ad83ae34a81e0833b1a2b0866f54846370ae53",
+      "sha256": "04f8d5055382582c757be9da069ea98338005f98248facd9c2804435ac853e70",
+      "integration": "source build of the existing VST3 worker"
+    }
+  }
+}

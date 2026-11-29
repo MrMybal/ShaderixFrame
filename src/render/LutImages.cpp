@@ -6,7 +6,7 @@ Json loadLut(const std::filesystem::path &path, const std::string &layout) {
     if (path.extension() == L".cube" || path.extension() == L".CUBE")
         return loadCube(path);
     MediaAsset asset;
-    asset.open(sx::Narrow(path.wstring()));
+    asset.open(sx::PathText(path));
     auto &image = asset.frame;
     if (!image.width || !image.height || uint64_t(image.width) * image.height > 4 * 1024 * 1024)
         throw std::runtime_error("Empty LUT image or more than four million pixels");
@@ -30,7 +30,7 @@ Json loadLut(const std::filesystem::path &path, const std::string &layout) {
     lut["size"] = n;
     lut["sourceDimension"] = 2;
     lut["layout"] = atlas ? "atlas" : "rg";
-    lut["title"] = sx::Narrow(path.filename().wstring());
+    lut["title"] = sx::PathText(path.filename());
     lut["min"] = Json::Array();
     lut["max"] = Json::Array();
     for (int c = 0; c < 3; ++c) {

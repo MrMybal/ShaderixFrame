@@ -4,13 +4,15 @@ title: Shader Graph et HLSL
 description: Créez des effets d’image avec les nœuds Shaderixel ou du code shader.
 section: Guide utilisateur
 parent: composition
+previous: track-graphs
+next: library
 order: 12
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Créez des effets d’image avec les nœuds Shaderixel ou du code shader.
 
-## Utilisation {#usage}
+## Construire un effet d’image et le compiler {#usage}
 
 ```image
 {"id": "shaders-image-1", "src": "assets/shader-graph.png", "alt": "Entrée image, désaturation, paramètre animé et sortie.", "controls": "minimal"}
@@ -18,7 +20,7 @@ Créez des effets d’image avec les nœuds Shaderixel ou du code shader.
 Entrée image, désaturation, paramètre animé et sortie.
 
 ```steps
-{"items": [{"title": "Étape 1", "body": "Sélectionnez le clip vidéo ou nœud à éditer puis ouvrez Shader Graph. Ajoutez des nœuds du catalogue ou importez un JSON Shaderixel compatible."}, {"title": "Étape 2", "body": "Reliez les ports typés depuis l’entrée image jusqu’à la sortie en passant par les traitements. Sélectionnez un nœud pour ses paramètres ; Fit All, molette et glisser du milieu assurent la navigation."}, {"title": "Étape 3", "body": "Les nœuds paramètres exposent les valeurs à animer. Compilez/appliquez et contrôlez la composition. Les erreurs de validation et de compilation signalent ports incompatibles ou code invalide."}, {"title": "Étape 4", "body": "HLSL permet l’édition textuelle. Partez d’un effet de bibliothèque fonctionnel, changez une petite partie, compilez et comparez. Code et réglages sont copiés dans le projet."}]}
+{"items": [{"title": "Sélectionner la cible de l’effet", "body": "Sélectionnez le clip vidéo ou nœud à éditer puis ouvrez Shader Graph. Ajoutez des nœuds du catalogue ou importez un JSON Shaderixel compatible.", "result": "Le clip ou nœud shader voulu est la cible d’édition.", "troubleshooting": "Un shader d’un autre clip ne modifiera pas l’image sélectionnée."}, {"title": "Relier le chemin de traitement d’image", "body": "Reliez les ports typés depuis l’entrée image jusqu’à la sortie en passant par les traitements. Sélectionnez un nœud pour ses paramètres ; Fit All, molette et glisser du milieu assurent la navigation.", "result": "L’entrée d’image atteint la sortie par des ports compatibles.", "troubleshooting": "Corrigez les erreurs de type de port avant compilation."}, {"title": "Exposer une valeur et compiler", "body": "Les nœuds paramètres exposent les valeurs à animer. Compilez/appliquez et contrôlez la composition. Les erreurs de validation et de compilation signalent ports incompatibles ou code invalide.", "result": "La compilation réussit et la composition montre l’effet.", "troubleshooting": "Lisez la première erreur ; vérifiez les identifiants de paramètres et la connexion de sortie."}, {"title": "Modifier une petite partie du HLSL", "body": "HLSL permet l’édition textuelle. Partez d’un effet de bibliothèque fonctionnel, changez une petite partie, compilez et comparez. Code et réglages sont copiés dans le projet.", "result": "L’effet modifié compile et change l’image voulue.", "troubleshooting": "Repartez d’un effet de bibliothèque fonctionnel si le contrat est incertain ; voir [l’interface HLSL](doc:reference-hlsl)."}]}
 ```
 
 Le chemin HLSL natif prend en charge jusqu’à quatre entrées, plusieurs passes et l’historique d’images pour les effets ordinaires. Uniformes, déclarations et métadonnées suivent le contrat d’effet : reprenez les déclarations des shaders fournis. Les transitions utilisent un contrat distinct à deux images/progression et restent monopasse. Un shader valide ailleurs peut demander une adaptation.

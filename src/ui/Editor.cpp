@@ -10,7 +10,12 @@
 #include "ui/FrameStyle.h"
 #include "ui/Theme.h"
 #include <commdlg.h>
+#ifndef _WIN32
+#include "platform/Clipboard.h"
+#endif
+#ifdef _WIN32
 #include <shobjidl.h>
+#endif
 #include <cstdio>
 #include <cydaw/graph/GraphDefinition.h>
 #include <fstream>
@@ -180,6 +185,7 @@ void Editor::compositionOverlays(ImVec2 origin, float w, float h, bool hovered) 
 }
 bool Editor::copyStill() {
     s.renderer.render(s.project, s.media, s.time, s.project.width, s.project.height);
+#ifdef _WIN32
     auto dib = clipboardDib(s.renderer.readback());
     HGLOBAL memory = GlobalAlloc(GMEM_MOVEABLE, dib.size());
     if (!memory)
@@ -197,6 +203,9 @@ bool Editor::copyStill() {
     if (!placed)
         GlobalFree(memory);
     return placed;
+#else
+    return platform::copyImage(s.renderer.readback(),error);
+#endif
 }
 float Editor::previewScale() const {
     return std::min(1.f, std::min(1280.f / s.project.width, 720.f / s.project.height));
@@ -406,7 +415,7 @@ void Editor::rememberProject(const std::string &path) {
     for (auto &item : recentProjects)
         list.Push(item);
     try {
-        AtomicFile output(sx::Narrow((root / "recent-projects.json").wstring()));
+        AtomicFile output(sx::PathText((configRoot / "recent-projects.json")));
         {
             std::ofstream file(output.path(), std::ios::binary);
             file << list.Dump(2);
@@ -422,7 +431,7 @@ void Editor::loadRecentProjects() {
     recentRead = true;
     std::string text;
     Json list;
-    if (sx::ReadTextFile(sx::Narrow((root / "recent-projects.json").wstring()), text) && Json::Parse(text, list) &&
+    if (sx::ReadTextFile(sx::PathText((configRoot / "recent-projects.json")), text) && Json::Parse(text, list) &&
         list.IsArray())
         for (auto &item : list.Elements())
             if (!item.S().empty())
@@ -495,7 +504,7 @@ void Editor::welcomeCard(ImVec2 origin, ImVec2 size) {
                 if (shown >= 5 || !std::filesystem::exists(sx::Utf8Path(path), missing))
                     continue;
                 ++shown;
-                auto label = sx::Narrow(sx::Utf8Path(path).filename().wstring()) + "##recent" + path;
+                auto label = sx::PathText(sx::Utf8Path(path).filename()) + "##recent" + path;
                 if (ImGui::Selectable(label.c_str())) {
                     Json a = Json::Object();
                     a["path"] = path;
@@ -583,7 +592,7 @@ bool Editor::action(const std::string &name, Json args) {
 }
 void Editor::drop(const std::string &path) {
     try {
-        auto absolute = sx::Narrow(std::filesystem::absolute(sx::Utf8Path(path)).wstring());
+        auto absolute = sx::PathText(std::filesystem::absolute(sx::Utf8Path(path)));
         if (s.media.get(absolute).loading) {
             pendingImports.push_back({absolute, s.time});
             return;
@@ -622,6 +631,7 @@ std::string Editor::folderDialog(const wchar_t *title) {
         if (path.empty()) error = "PathRequired: supply file_path with the automated command or input";
         return path;
     }
+#ifdef _WIN32
     Com<IFileOpenDialog> picker;
     if (FAILED(CoCreateInstance(CLSID_FileOpenDialog, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&picker))))
         return {};
@@ -638,6 +648,9 @@ std::string Editor::folderDialog(const wchar_t *title) {
     auto folder = sx::Narrow(path);
     CoTaskMemFree(path);
     return folder;
+#else
+    return platform::chooseFolder(sx::Narrow(title));
+#endif
 }
 void Editor::editCheckpoint(const Project &before) {
     if (ImGui::IsItemActivated())
@@ -659,12 +672,12 @@ bool Editor::beginPanel(const char *name) {
 void Editor::panelSettings() {
     if (!panelSuffix.empty() || !ImGui::GetIO().IniFilename)
         return;
-    auto path = panelSettingsFile.empty() ? root / "workspace-panels.json" : panelSettingsFile;
+    auto path = panelSettingsFile.empty() ? configRoot / "workspace-panels.json" : panelSettingsFile;
     if (!panelSettingsRead) {
         panelSettingsRead = true;
         std::string text;
         Json j;
-        if (sx::ReadTextFile(sx::Narrow(path.wstring()), text) && Json::Parse(text, j) && j.IsObject() &&
+        if (sx::ReadTextFile(sx::PathText(path), text) && Json::Parse(text, j) && j.IsObject() &&
             j["modes"].IsArray()) {
             j = englishPanelSettings(j);
             for (int m = 0; m < modeCount && m < int(j["modes"].Size()); ++m)
@@ -689,7 +702,7 @@ void Editor::panelSettings() {
     auto signature = j.Dump(0);
     if (signature != panelSettingsSignature) {
         try {
-            AtomicFile output(sx::Narrow(path.wstring()));
+            AtomicFile output(sx::PathText(path));
             {
                 std::ofstream f(output.path(), std::ios::binary);
                 f << signature;
@@ -725,7 +738,7 @@ void Editor::menu() {
                 for (auto &path : recentProjects) {
                     std::error_code missing;
                     bool present = std::filesystem::exists(sx::Utf8Path(path), missing);
-                    auto label = sx::Narrow(sx::Utf8Path(path).filename().wstring()) + "##" + path;
+                    auto label = sx::PathText(sx::Utf8Path(path).filename()) + "##" + path;
                     if (ImGui::MenuItem(label.c_str(), nullptr, false, present)) {
                         Json a = Json::Object();
                         a["path"] = path;
@@ -852,7 +865,7 @@ void Editor::menu() {
                                                     : saved;
                     if (ImGui::MenuItem(label.c_str())) {
                         Json a = Json::Object();
-                        a["path"] = sx::Narrow(path.wstring());
+                        a["path"] = sx::PathText(path);
                         if (action("restore_version", a))
                             say("Version from " + label + " restored (Ctrl+Z to undo)");
                     }
@@ -1067,6 +1080,7 @@ void Editor::menu() {
             ImGui::EndMenu();
         }
         if (ImGui::BeginMenu(cyui::trLabel("Help").c_str())) {
+            if (ImGui::MenuItem(cyui::trLabel("Check for Updates").c_str(), nullptr, false, bool(checkForUpdates))) checkForUpdates();
             if (ImGui::MenuItem(cyui::trLabel("User Manual").c_str(), "Ctrl+F1")) showManual();
             if (ImGui::MenuItem(cyui::trLabel("Getting Started").c_str())) showManual("quickstart");
             if (ImGui::MenuItem(cyui::trLabel("Troubleshooting").c_str())) showManual("troubleshooting");
@@ -1980,7 +1994,7 @@ void Editor::inspector() {
             ImGui::EndCombo();
         }
         if (ImGui::Button(cyui::trLabel("+ Plugin OFX…").c_str())) {
-            auto path = dialog(false, L"Windows x64 OpenFX plugin\0*.ofx\0All\0*.*\0\0", nullptr);
+            auto path = dialog(false, L"Native x64 OpenFX plugin\0*.ofx\0All\0*.*\0\0", nullptr);
             if (!path.empty()) {
                 auto a = clipArgs(c->id);
                 a["path"] = path;
@@ -3223,7 +3237,7 @@ void Editor::recoveryPanel() {
         if (recoveries.empty())
             ImGui::TextDisabled(cyui::tr("No interrupted sessions to recover.").c_str());
         for (auto &entry : recoveries) {
-            ImGui::PushID(sx::Narrow(entry.file.wstring()).c_str());
+            ImGui::PushID(sx::PathText(entry.file).c_str());
             ImGui::TextUnformatted(entry.name.c_str());
             ImGui::TextDisabled(cyui::tr("%s").c_str(), entry.originalPath.empty() ? "Unsaved Project"
                                                                  : entry.originalPath.c_str());
@@ -3528,6 +3542,7 @@ void Editor::handleShortcuts() {
     }
 }
 void Editor::draw() {
+    closeDialog();
     if (panelSuffix.empty() && !modesReady)
         setMode(mode);
     loadSoundOutput();

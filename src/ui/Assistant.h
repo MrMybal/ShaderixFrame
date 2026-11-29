@@ -1,5 +1,6 @@
 #pragma once
 #include "mcp/Automation.h"
+#include "ai/ModelHub.h"
 #include <cymcp/chat_ui.hpp>
 namespace sf {
 class Assistant {
@@ -17,6 +18,14 @@ class Assistant {
     AutomationOptions options;
     bool saveHistory = false, settings = true, appTools = true;
     int contextKiB = 0;
+    ModelHub hub{[] { cymodelhub::Options o; o.request_timeout = std::chrono::seconds(5);
+                         o.start_timeout = std::chrono::seconds(5); return o; }()};
+    std::string hubService, hubEngine, hubArguments = "[]", hubSearch, hubSelected, hubUiError;
+    bool hubWindow = false, sharedModel = false, sharedPending = false;
+    std::size_t hubPage = 0;
+    ModelHubSettings hubSettings() const;
+    void refreshHub();
+    void drawHub();
     void connect(bool restore);
 
   public:

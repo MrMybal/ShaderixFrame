@@ -4,13 +4,15 @@ title: Projets, séquences et fichiers
 description: Comprenez le contenu d’un .sframe et le déplacement d’un projet.
 section: Guide utilisateur
 parent: welcome
+previous: workspaces
+next: media
 order: 3
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Comprenez le contenu d’un .sframe et le déplacement d’un projet.
 
-## Utilisation {#usage}
+## Enregistrer le projet et garder ses médias accessibles {#usage}
 
 Un projet contient dimensions, cadence, durée, pistes, clips, graphes, sources de shaders embarquées, effets, animations et compositions imbriquées. Les médias restent généralement référencés par leur chemin. File > New from Template propose vidéo horizontale, verticale, podcast et cinéma ; Sequence > Format change le format de séquence.
 

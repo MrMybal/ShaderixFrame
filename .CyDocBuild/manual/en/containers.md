@@ -4,13 +4,15 @@ title: Nested clip editor
 description: Treat a clip as a container with its own tracks, graphs, effects and local time.
 section: User guide
 parent: composition
+previous: composition
+next: layers
 order: 9
-revision: 3
+revision: 4
 ---
 
 Treat a clip as a container with its own tracks, graphs, effects and local time.
 
-## Using this feature {#usage}
+## Edit and apply a nested clip {#usage}
 
 ```image
 {"id": "containers-image-1", "src": "assets/clip-editor.png", "alt": "A container opened with a local composition, audio and timeline.", "controls": "minimal"}
@@ -22,7 +24,7 @@ A container opened with a local composition, audio and timeline.
 ```
 
 ```diagram
-{"type": "flow", "title": "Local tracks + clips → Local effects + graphs → Apply / parent clip → Parent output", "nodes": [{"id": "node-0", "label": "Local tracks + clips", "x": 20, "y": 60, "width": 170}, {"id": "node-1", "label": "Local effects + graphs", "x": 255, "y": 60, "width": 180}, {"id": "node-2", "label": "Apply / parent clip", "x": 500, "y": 60, "width": 180}, {"id": "node-3", "label": "Parent output", "x": 745, "y": 60, "width": 135}], "edges": [{"from": "node-0", "to": "node-1"}, {"from": "node-1", "to": "node-2"}, {"from": "node-2", "to": "node-3"}]}
+{"type": "flow", "title": "Apply a nested edit", "nodes": [{"id": "node-0", "label": "Local tracks + clips", "x": 20, "y": 60, "width": 170}, {"id": "node-1", "label": "Local effects + graphs", "x": 255, "y": 60, "width": 180}, {"id": "node-2", "label": "Apply / parent clip", "x": 500, "y": 60, "width": 180}, {"id": "node-3", "label": "Parent output", "x": 745, "y": 60, "width": 135}], "edges": [{"from": "node-0", "to": "node-1"}, {"from": "node-1", "to": "node-2"}, {"from": "node-2", "to": "node-3"}], "description": "The local timeline and its processing become the parent clip’s content when you apply the draft. Local and parent time are distinct."}
 ```
 
 ```callout

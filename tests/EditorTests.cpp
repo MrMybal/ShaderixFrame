@@ -28,6 +28,14 @@ int main(int argc, char **argv) {
         sf::Session s;
         s.renderer.initialize();
         s.renderer.library.scan(root);
+        // Own a native fixture rather than relying on a prior developer's root/test-output.
+        auto demoVideoPath=std::filesystem::current_path()/"test-output/editor/demo.mp4";
+        std::filesystem::create_directories(demoVideoPath.parent_path());
+        sf::Project demoVideo;
+        demoVideo.width=320;demoVideo.height=180;demoVideo.duration=2;demoVideo.fps=15;
+        sf::Clip demoGenerator;demoGenerator.id=demoVideo.allocate();demoGenerator.generator=true;demoGenerator.duration=2;
+        demoVideo.addTrack(sf::TrackKind::Video).clips={demoGenerator};
+        sf::exportVideo(demoVideo,s.media,s.renderer,sx::PathText(demoVideoPath));
         s.project = sf::Project::load(sx::Narrow((root / "examples/CutStudy.sframe").wstring()));
         s.selectClip(s.project.tracks[0].clips[0].id);
         s.time = 1;
@@ -1149,7 +1157,7 @@ int main(int argc, char **argv) {
                 shots.duration = 2;
                 sf::Clip footage;
                 footage.id = shots.allocate();
-                footage.source = sx::Narrow(std::filesystem::absolute(root / "test-output/demo.mp4").wstring());
+                footage.source = sx::PathText(demoVideoPath);
                 footage.duration = 2;
                 shots.addTrack(sf::TrackKind::Video).clips = {footage};
                 s.project = shots;
@@ -1313,7 +1321,7 @@ int main(int argc, char **argv) {
                 // Match frame (F) reopens a clip's medium in Source with the clip's span marked.
                 auto placedId = placed->id;
                 double clipIn = placed->in, clipEnd = placed->in + placed->duration * placed->speed;
-                editor.openSource(sx::Narrow(std::filesystem::absolute(root / "test-output/demo.mp4").wstring()));
+                editor.openSource(sx::PathText(demoVideoPath));
                 s.selectClip(placedId);
                 s.time = 3;
                 for (int i = 0; i < 2; ++i)

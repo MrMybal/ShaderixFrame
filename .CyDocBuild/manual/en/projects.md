@@ -4,13 +4,15 @@ title: Projects, sequences and media files
 description: Understand what a .sframe saves and how to move a project safely.
 section: User guide
 parent: welcome
+previous: workspaces
+next: media
 order: 3
-revision: 3
+revision: 4
 ---
 
 Understand what a .sframe saves and how to move a project safely.
 
-## Using this feature {#usage}
+## Save a project and keep its media available {#usage}
 
 A project contains sequence dimensions, frame rate, duration, tracks, clips, graph data, embedded shader sources, effect settings, automation and nested compositions. Media usually remains referenced by a path. File > New from Template supplies starting formats such as horizontal video, vertical video, podcast and cinema; Sequence > Format changes sequence settings.
 

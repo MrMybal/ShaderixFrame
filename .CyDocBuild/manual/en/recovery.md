@@ -4,13 +4,15 @@ title: Saving, history and recovery
 description: Recover work and distinguish project edits from reading or navigation.
 section: User guide
 parent: projects
+previous: export
+next: examples
 order: 32
-revision: 3
+revision: 4
 ---
 
 Recover work and distinguish project edits from reading or navigation.
 
-## Using this feature {#usage}
+## Restore an edit without losing the current project {#usage}
 
 Ctrl+Z/ Ctrl+Y undo and redo document edits. History lists named steps. Local clip editors have independent histories until applied to their parent. Selecting, seeking, zooming or reading the manual does not create a project edit.
 

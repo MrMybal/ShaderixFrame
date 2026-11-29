@@ -4,13 +4,15 @@ title: Espaces couleur et haute précision
 description: Distinguez précision de traitement, profondeur des sources et des sorties.
 section: Guide utilisateur
 parent: grading
+previous: luts
+next: export
 order: 22
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Distinguez précision de traitement, profondeur des sources et des sorties.
 
-## Utilisation {#usage}
+## Choisir la précision des sources, du traitement et de la livraison {#usage}
 
 Composition, effets ordinaires et conteneurs utilisent des surfaces RGBA16F : quatre canaux flottants demi-précision préservent les valeurs hors plage d’affichage pendant le traitement. Les espaces proposés comprennent sRGB, Rec.709 linéaire et Rec.2020 linéaire. Gardez une configuration cohérente ; décoder une source et afficher le résultat sont des opérations distinctes.
 

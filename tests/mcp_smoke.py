@@ -1,17 +1,21 @@
 """Exercise the real executable over stdio, including GUI/session integration."""
 import json
 import math
+import os
 import subprocess
 import sys
 import time
+import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from release_version import release_version
 
 exe = Path(sys.argv[1]).resolve()
-sandbox = exe.parent / 'test-output' / 'mcp'
+sandbox = exe.parent / 'test-output' / ('mcp-' + uuid.uuid4().hex)
 sandbox.mkdir(parents=True, exist_ok=True)
+from native_env import isolate
+isolate(sandbox)
 recovery_dir = sandbox / 'recovery'
 recovery_dir.mkdir(exist_ok=True)
 previous_recoveries = set(recovery_dir.glob('*.sframe'))
@@ -355,7 +359,7 @@ try:
            'connections': [{'source': 0, 'destination': 1}, {'source': 1, 'destination': 0}]}
     dsp_index = call('set_dsp_graph', {'scope': 'master', 'graph': dsp})['effect']
     assert call('get_dsp_graph', {'scope': 'master', 'effect': dsp_index})['graph'] == dsp
-    native_index = call('add_external_audio', {'scope': 'master', 'kind': 'native', 'path': str(exe.parent / 'native_gain.dll')})['effect']
+    native_index = call('add_external_audio', {'scope': 'master', 'kind': 'native', 'path': str(exe.parent / ('native_gain.dll' if sys.platform == 'win32' else 'native_gain.so'))})['effect']
     call('set_mix_parameter', {'scope': 'master', 'effect': native_index, 'key': 'p0', 'value': .25})
     call('set_mix_parameter', {'scope': 'master', 'effect': native_index, 'key': 'p0', 'value': 2}, error=True)
     assert wait_export(call('start_export', {'kind': 'audio', 'path': str(sandbox / 'native-master.wav')})['job'])['state'] == 'completed'
@@ -478,7 +482,9 @@ try:
     call('render_frame', {'path': str(sandbox/'layer-graph.exr'), 'format': 'exr16', 'time': .05})
     assert (sandbox/'layer-graph.exr').read_bytes()[:4] == b'\x76\x2f\x31\x01'
     vst_fixture = Path(__file__).resolve().parents[1]/'vendor/cydaw2/build/desktop-asio/CyDAWTestGain_artefacts/Release/VST3/CyDAW Test Gain.vst3'
-    if (vst_fixture/'Contents/x86_64-win/CyDAW Test Gain.vst3').is_file():
+    if sys.platform != 'win32':
+        vst_fixture = Path(os.environ.get('SF_VST3_TEST_PLUGIN','missing-native-vst3-fixture'))
+    if (vst_fixture/'Contents/x86_64-win/CyDAW Test Gain.vst3').is_file() if sys.platform == 'win32' else 'SF_VST3_TEST_PLUGIN' in os.environ:
         vst_index = call('add_external_audio', {'scope': 'master', 'kind': 'vst3', 'path': str(vst_fixture)})['effect']
         vst_target = {'scope': 'master', 'effect': vst_index}
         call('show_plugin_editor', dict(vst_target, visible=False))

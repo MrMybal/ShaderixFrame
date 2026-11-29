@@ -51,7 +51,7 @@ Json ExportInfo::json() const {
                      : kind == ExportKind::Images ? "images"
                                                   : "analysis";
     result["preset"] = preset;
-    auto extension = sx::Utf8Path(path).extension().wstring();
+    auto extension = sx::PathWide(sx::Utf8Path(path).extension());
     std::transform(extension.begin(), extension.end(), extension.begin(), ::towlower);
     result["format"] = kind == ExportKind::Video    ? (extension == L".avi" ? "avi" : "mp4")
                        : kind == ExportKind::Audio  ? "wav"
@@ -120,7 +120,7 @@ Id ExportJobs::start(const Project &snapshot, const EffectLibrary &library, Expo
     if (path.empty())
         throw std::runtime_error("Output path required");
     auto destination = std::filesystem::absolute(sx::Utf8Path(path)).lexically_normal();
-    auto extension = destination.extension().wstring();
+    auto extension = sx::PathWide(destination.extension());
     std::transform(extension.begin(), extension.end(), extension.begin(), ::towlower);
     if (kind != ExportKind::Images && !(kind == ExportKind::Video && extension == L".avi") &&
         extension != (kind == ExportKind::Video   ? L".mp4"
@@ -144,7 +144,7 @@ Id ExportJobs::start(const Project &snapshot, const EffectLibrary &library, Expo
     EffectLibrary effects = library;
     auto job = std::make_shared<Job>();
     job->info.kind = kind;
-    job->info.path = sx::Narrow(destination.wstring());
+    job->info.path = sx::PathText(destination);
     job->info.project = snapshot.name;
     job->info.imageFormat=snapshot.imageFormat;
     job->info.preset = preset;
@@ -160,7 +160,11 @@ Id ExportJobs::start(const Project &snapshot, const EffectLibrary &library, Expo
     for (auto &previous : jobs) {
         if (previous->read().active()) {
             ++active;
+#ifdef _WIN32
             if (_wcsicmp(sx::Widen(previous->info.path).c_str(), destination.c_str()) == 0)
+#else
+            if (sx::Utf8Path(previous->info.path)==destination)
+#endif
                 throw std::runtime_error("This destination is already in the render queue");
         }
     }
@@ -266,7 +270,7 @@ void ExportJobs::run() {
             MediaCache media;
             wchar_t executable[32768];
             GetModuleFileNameW(nullptr, executable, 32768);
-            media.configureDiskCache(std::filesystem::path(executable).parent_path() / "cache/audio");
+            media.configureDiskCache(sx::Utf8Path(sx::Narrow(executable)).parent_path() / "cache/audio");
             auto progress = [job](float value) { return job->advance(value); };
             if (job->info.kind == ExportKind::Analysis) {
                 double from = job->range.from(job->document);

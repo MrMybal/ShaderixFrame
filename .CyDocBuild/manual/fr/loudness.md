@@ -4,13 +4,15 @@ title: Sonie et vérifications audio finales
 description: Mesurez le mixage complet sans confondre crête et volume perçu.
 section: Guide utilisateur
 parent: mixer
+previous: dsp
+next: export
 order: 31
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Mesurez le mixage complet sans confondre crête et volume perçu.
 
-## Utilisation {#usage}
+## Mesurer le mixage avant livraison {#usage}
 
 LUFS décrit la sonie du programme ; dBTP décrit la crête vraie. Une attaque brève peut atteindre le plafond pendant que la voix reste faible. Normaliser les crêtes d’un clip est différent de mesurer et normaliser le programme complet. Utilisez l’intervalle réel de livraison pour une mesure intégrée pertinente.
 

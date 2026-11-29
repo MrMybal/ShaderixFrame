@@ -955,7 +955,7 @@ void Project::replaceSource(Id id, const std::string &path, double in, double me
     if (owner(id)->locked)
         throw std::runtime_error("Track is locked");
     auto original = found->source;
-    auto name = sx::Narrow(sx::Utf8Path(path).stem().wstring());
+    auto name = sx::PathText(sx::Utf8Path(path).stem());
     auto candidate = *this;
     for (auto member : linked(id)) {
         auto &clip = *candidate.findClip(member);
@@ -1433,7 +1433,7 @@ std::vector<Id> Project::placeSource(const SourceEdit &edit) {
         p.clearRange(edit.at, edit.at + length, isTarget);
     }
     std::vector<Id> placed;
-    auto name = edit.name.empty() ? sx::Narrow(sx::Utf8Path(edit.path).filename().wstring()) : edit.name;
+    auto name = edit.name.empty() ? sx::PathText(sx::Utf8Path(edit.path).filename()) : edit.name;
     for (Id track : {videoId, audioId})
         if (track) {
             Clip c;
@@ -2427,7 +2427,7 @@ Project Project::load(const std::string &path) {
                     auto plugins = [&](MixChannel &mix) {
                         for (auto &e : mix.effects)
                             if (externalAudio(e.id) && sx::Utf8Path(e.code).is_relative())
-                                e.code = sx::Narrow((base / sx::Utf8Path(e.code)).wstring());
+                                e.code = sx::PathText((base / sx::Utf8Path(e.code)));
                     };
                     plugins(scope.masterMix);
                     for (auto &b : scope.buses)
@@ -2437,11 +2437,11 @@ Project Project::load(const std::string &path) {
                     for (auto &track : scope.tracks)
                         for (auto &clip : track.clips) {
                             if (!clip.source.empty() && sx::Utf8Path(clip.source).is_relative())
-                                clip.source = sx::Narrow((base / sx::Utf8Path(clip.source)).wstring());
+                                clip.source = sx::PathText((base / sx::Utf8Path(clip.source)));
                             for (auto &e : clip.effects)
                                 if ((externalAudio(e.id) || e.id == "ofx") &&
                                     sx::Utf8Path(e.code).is_relative())
-                                    e.code = sx::Narrow((base / sx::Utf8Path(e.code)).wstring());
+                                    e.code = sx::PathText((base / sx::Utf8Path(e.code)));
                             if (!clip.composition.IsNull()) {
                                 auto inner = Project::fromJson(clip.composition);
                                 self(self, inner);
@@ -2453,16 +2453,16 @@ Project Project::load(const std::string &path) {
                 c.composition = child.json();
             }
             if (!c.source.empty() && sx::Utf8Path(c.source).is_relative())
-                c.source = sx::Narrow((base / sx::Utf8Path(c.source)).wstring());
+                c.source = sx::PathText((base / sx::Utf8Path(c.source)));
             for (auto &effect : c.effects)
                 if ((externalAudio(effect.id) || effect.id == "ofx") &&
                     sx::Utf8Path(effect.code).is_relative())
-                    effect.code = sx::Narrow((base / sx::Utf8Path(effect.code)).wstring());
+                    effect.code = sx::PathText((base / sx::Utf8Path(effect.code)));
         }
     auto plugins = [&](MixChannel &mix) {
         for (auto &effect : mix.effects)
             if (externalAudio(effect.id) && sx::Utf8Path(effect.code).is_relative())
-                effect.code = sx::Narrow((base / sx::Utf8Path(effect.code)).wstring());
+                effect.code = sx::PathText((base / sx::Utf8Path(effect.code)));
     };
     for (auto &t : p.tracks)
         plugins(t.mix);

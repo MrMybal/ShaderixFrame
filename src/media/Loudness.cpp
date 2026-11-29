@@ -1,3 +1,4 @@
+#include <cstring>
 #include "media/Loudness.h"
 namespace sf {
 static double level(double energy) {

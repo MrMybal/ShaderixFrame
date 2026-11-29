@@ -4,25 +4,34 @@ title: Premier montage
 description: Un parcours complet, d’un exemple ou d’un média importé jusqu’au projet enregistré et à la vidéo exportée.
 section: Guide utilisateur
 parent: welcome
+previous: welcome#start
+next: workspaces
 order: 1
-sourceRevision: 3
+sourceRevision: 6
 ---
 
-Un parcours complet, d’un exemple ou d’un média importé jusqu’au projet enregistré et à la vidéo exportée.
+**Objectif :** modifier un exemple, ajouter un titre et produire une vidéo. **Prérequis :** une copie fonctionnelle de ShaderixFrame avec le dossier `examples/` complet, ou vos propres médias lisibles. Les noms de menus ci-dessous suivent l’interface anglaise par défaut.
 
-## Utilisation {#usage}
+## Réaliser le premier montage {#usage}
 
 ```steps
-{"items": [{"title": "Étape 1", "body": "Ouvrez File > Open Project puis examples/CutStudy.sframe pour apprendre sans préparer de médias. Vous pouvez aussi créer une séquence via File > New from Template, puis importer avec Ctrl+I ou glisser des fichiers dans la fenêtre."}, {"title": "Étape 2", "body": "Espace lance ou arrête la lecture. Cliquez sur la règle pour déplacer la tête. Sélectionnez un clip, glissez son corps pour le déplacer et ses bords pour le rogner. S coupe la sélection à la tête ; Ctrl+Z annule."}, {"title": "Étape 3", "body": "Properties règle position, échelle, opacité et effets. Gardez image et son liés pour les montages habituels ; la sélection inclut les membres du groupe lié."}, {"title": "Étape 4", "body": "Ajoutez un titre depuis le menu d’ajout de la timeline, modifiez son texte dans Properties, puis déplacez et rognez son clip. Placez la tête à deux instants différents et utilisez K près d’un paramètre pour l’animer."}, {"title": "Étape 5", "body": "Enregistrez avec Ctrl+S dans un projet .sframe. Ouvrez Exports, choisissez MP4 H264/AAC et une destination, puis lancez le travail. Suivez sa progression et relisez le résultat pour vérifier image et son."}]}
+{"items": [{"title": "Ouvrir un projet d’exercice", "body": "Choisissez **File > Open Project**, puis `examples/CutStudy.sframe`. Enregistrez une copie sous un nouveau nom. Pour vos propres médias, commencez par **File > New from Template**, puis importez avec **Ctrl+I**.", "result": "Des clips apparaissent sur la timeline et une image s’affiche en plaçant la tête dans un clip, vers quatre secondes dans l’exemple.", "troubleshooting": "Si l’aperçu reste noir, dépassez le fondu et consultez [les problèmes d’aperçu et de médias](doc:troubleshooting#preview)."}, {"title": "Lire, rogner et couper", "body": "**Espace** lance ou arrête la lecture. Sélectionnez un clip et glissez un bord pour le rogner. Placez la tête dans le clip et appuyez sur **S** pour le couper ; **Ctrl+Z** annule cet essai.", "result": "Le bord ou la coupe change à l’instant choisi. L’image et le son liés restent ensemble.", "troubleshooting": "Cliquez dans la timeline avant les raccourcis et vérifiez que les pistes sont déverrouillées. Voir [le montage lié](doc:editing#usage)."}, {"title": "Ajuster l’image sélectionnée", "body": "Sélectionnez un clip vidéo, ouvrez **Properties** et changez sa position, son échelle ou son opacité. Modifiez un réglage à la fois et comparez la composition.", "result": "Seul le clip sélectionné change. L’échelle du clip modifie le contenu rendu.", "troubleshooting": "Si vous avez seulement agrandi la vue, la taille exportée n’a pas changé. Voir [le zoom du visualiseur](doc:composition#usage)."}, {"title": "Ajouter un titre lisible", "body": "Ajoutez un titre depuis le menu d’ajout de la timeline. Modifiez son texte dans **Properties**, puis placez et rognez le clip de titre pour recouvrir l’image. Pour animer une valeur, utilisez **K** près du paramètre à deux instants différents.", "result": "Le titre apparaît pendant son intervalle ; un paramètre animé varie entre les deux instants.", "troubleshooting": "Vérifiez l’intervalle, l’opacité et la position du titre. Poursuivez avec [les titres](doc:titles) ou [les images clés](doc:animation)."}, {"title": "Enregistrer et produire une vidéo", "body": "Enregistrez avec **Ctrl+S** dans un projet `.sframe`. Ouvrez **Exports**, choisissez **MP4 H264/AAC**, une destination et lancez le travail. Relisez le fichier une fois terminé.", "result": "Vous disposez d’un projet modifiable et d’une vidéo distincte avec image et son.", "troubleshooting": "Si l’intervalle ou le résultat est inattendu, consultez [les réglages d’export](doc:export#usage). Les modifications ultérieures exigent un nouvel export."}]}
 ```
 
 ```image
 {"id": "quickstart-image-1", "src": "assets/editing.png", "alt": "Montage lié avec titres, images procédurales et forme d’onde audio.", "controls": "minimal"}
 ```
-Montage lié avec titres, images procédurales et forme d’onde audio.
 
 ```callout
-{"type": "note", "title": "Remarque", "body": "Enregistrer le projet ne crée pas une vidéo et ne copie pas tous les médias. Gardez les fichiers sources accessibles, ou rassemblez-les avant de changer d’ordinateur."}
+{"type": "note", "title": "Projet et vidéo", "body": "Enregistrer le projet ne crée pas une vidéo et ne copie pas tous les médias. Gardez les fichiers sources accessibles, ou [rassemblez les médias](doc:projects#usage) avant de changer d’ordinateur."}
 ```
 
-[Réglages et formats d’export](doc:export)
+## Installation et mises à jour {#updates}
+
+Les installations et portables gérés utilisent **Help > Check for Updates**. Le moteur local **_cyinstall/** assure le choix de version, le téléchargement, les vérifications, la fermeture normale, la relance, la confirmation du démarrage et le retour arrière. **Plus tard** garde l’éditeur ouvert. Si du travail reste non enregistré, choisissez **Enregistrer**, **Abandonner** ou **Annuler** ; l’enregistrement inclut les brouillons imbriqués et son échec ou son annulation garde l’éditeur ouvert.
+
+L’alpha utilise le canal **beta**. Les releases adoptent le **mode GitHub**, avec HTTPS et vérification SHA-256, sans signature Ed25519. Un moteur manquant demande une réparation ou une nouvelle extraction portable complète. Le portable conserve configuration, historique de l’assistant, données, cache et journaux dans **UserData/**. Son propre updater suit le dossier déplacé et ne met pas à jour une autre copie.
+
+Pour un ancien portable alpha.2, extrayez le nouveau dans un dossier distinct et copiez explicitement les réglages/récupérations connus avec l’outil de migration décrit dans le guide d’installation ; gardez originaux et médias. Aucun réglage n’est déplacé silencieusement. Une installation de développement ayant adopté Ed25519 ne peut pas réduire sa confiance par une mise à jour GitHub ordinaire : sauvegardez, utilisez sa désinstallation de confiance en conservant configuration/données, puis installez explicitement le nouveau setup.
+
+[Choisir un autre exercice](doc:examples) · [Réglages et formats d’export](doc:export)

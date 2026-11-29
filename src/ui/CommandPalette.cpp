@@ -29,6 +29,7 @@ std::vector<cyui::Command> commandModel(const auto& list) {
 }
 }
 void Editor::saveCommand() {
+    if (hasClipDrafts() && !applyClipDrafts()) return;
     auto path = s.projectPath.empty() ? dialog(true, L"ShaderixFrame\0*.sframe\0\0", L"sframe") : s.projectPath;
     if (!path.empty()) {
         Json a = Json::Object();
@@ -43,6 +44,30 @@ void Editor::openCommand() {
         a["path"] = path;
         action("open_project", a);
     }
+}
+void Editor::closeDialog() {
+    if (closePrompt) {
+        ImGui::OpenPopup(cyui::trLabel("Save before closing?").c_str());
+        closePrompt = false;
+    }
+    if (!ImGui::BeginPopupModal(cyui::trLabel("Save before closing?").c_str(), nullptr, ImGuiWindowFlags_AlwaysAutoResize)) return;
+    ImGui::TextWrapped("%s", cyui::tr("Save your project and clip drafts before closing. An update will wait until the application closes.").c_str());
+    if (ImGui::Button(cyui::trLabel("Save").c_str())) {
+        saveCommand();
+        if (!s.dirty && !hasClipDrafts()) {
+            ImGui::CloseCurrentPopup();
+            if (closeApproved) closeApproved();
+        }
+    }
+    ImGui::SameLine();
+    if (ImGui::Button(cyui::trLabel("Discard").c_str())) {
+        ImGui::CloseCurrentPopup();
+        if (closeApproved) closeApproved();
+    }
+    ImGui::SameLine();
+    if (ImGui::Button(cyui::trLabel("Cancel").c_str())) ImGui::CloseCurrentPopup();
+    if (!error.empty()) ImGui::TextWrapped("%s", error.c_str());
+    ImGui::EndPopup();
 }
 void Editor::importCommand() {
     auto path = dialog(false, L"Media\0*.*\0\0", nullptr);
@@ -178,6 +203,7 @@ std::vector<Editor::Command> Editor::commands() {
     add("Go to Start", "Start", [this] { s.time = 0; });
     add("Go to End", "End", [this] { s.time = s.project.duration; });
     add("User Manual", "Ctrl+F1", [this] { showManual(); });
+    add("Check for Updates", "", [this] { if (checkForUpdates) checkForUpdates(); }, bool(checkForUpdates));
     add("Getting Started", "", [this] { showManual("quickstart"); });
     add("Troubleshooting", "", [this] { showManual("troubleshooting"); });
     add("MCP and SDK Reference", "", [this] { showManual("api-links"); });

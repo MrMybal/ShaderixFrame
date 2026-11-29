@@ -4,13 +4,15 @@ title: Mixer, buses and sends
 description: Route audio through tracks, shared effects buses and the master.
 section: User guide
 parent: audio-edit
+previous: audio-edit
+next: devices
 order: 24
-revision: 3
+revision: 4
 ---
 
 Route audio through tracks, shared effects buses and the master.
 
-## Using this feature {#usage}
+## Follow tracks, buses and sends to the master {#usage}
 
 ```image
 {"id": "mixer-image-1", "src": "assets/audio-mixer.png", "alt": "Track, bus, auxiliary and master channel strips.", "controls": "minimal"}
@@ -18,7 +20,7 @@ Route audio through tracks, shared effects buses and the master.
 Track, bus, auxiliary and master channel strips.
 
 ```diagram
-{"type": "flow", "title": "Clip gain / pan → Track DSP / fader → Bus / master → Output device → Aux send / reverb", "nodes": [{"id": "node-0", "label": "Clip gain / pan", "x": 15, "y": 20, "width": 160}, {"id": "node-1", "label": "Track DSP / fader", "x": 245, "y": 20, "width": 170}, {"id": "node-2", "label": "Bus / master", "x": 490, "y": 20, "width": 160}, {"id": "node-3", "label": "Output device", "x": 715, "y": 20, "width": 170}, {"id": "node-4", "label": "Aux send / reverb", "x": 245, "y": 145, "width": 170}], "edges": [{"from": "node-0", "to": "node-1"}, {"from": "node-1", "to": "node-2"}, {"from": "node-2", "to": "node-3"}, {"from": "node-0", "to": "node-4"}, {"from": "node-4", "to": "node-2"}]}
+{"type": "flow", "title": "Audio signal through the mixer", "nodes": [{"id": "node-0", "label": "Clip gain / pan", "x": 15, "y": 20, "width": 160}, {"id": "node-1", "label": "Track DSP / fader", "x": 245, "y": 20, "width": 170}, {"id": "node-2", "label": "Bus / master", "x": 490, "y": 20, "width": 160}, {"id": "node-3", "label": "Output device", "x": 715, "y": 20, "width": 170}, {"id": "node-4", "label": "Aux send / reverb", "x": 245, "y": 145, "width": 170}], "edges": [{"from": "node-0", "to": "node-1"}, {"from": "node-1", "to": "node-2"}, {"from": "node-2", "to": "node-3"}, {"from": "node-0", "to": "node-4"}, {"from": "node-4", "to": "node-2"}], "description": "Follow the main stereo path from clips through the track and bus to the master. Auxiliary sends can add parallel paths; they are not shown in this simplified chain."}
 ```
 
 ```steps

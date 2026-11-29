@@ -13,8 +13,8 @@
     </td>
     <td width="300" align="right" valign="top">
       <p><sub>Licence de l’application</sub><br><a href="LICENSE"><strong>GNU AGPL v3 uniquement</strong></a></p>
-      <p><sub>Version</sub><br><a href="docs/RELEASE_0.15-alpha.2.fr.md"><strong>0.15.0-alpha.2</strong></a><br><strong>ALPHA</strong></p>
-      <p><a href="https://github.com/MrMybal/ShaderixFrame/releases/tag/v0.15.0-alpha.2"><strong>Télécharger</strong></a><br><sub>Windows x64 · installateur / portable</sub></p>
+      <p><sub>Version</sub><br><a href="docs/RELEASE_0.15-alpha.4.fr.md"><strong>0.15.0-alpha.4</strong></a><br><strong>ALPHA</strong></p>
+      <p><a href="https://github.com/MrMybal/ShaderixFrame/releases/tag/v0.15.0-alpha.4"><strong>Télécharger</strong></a><br><sub>Windows / Linux x64 · installation / portable</sub></p>
     </td>
   </tr>
 </table>
@@ -22,18 +22,18 @@
 <h1 align="center">ShaderixFrame</h1>
 <p align="center">Par <a href="https://github.com/MrMybal">Cyberalien</a></p>
 
-Un éditeur vidéo natif pour Windows, consacré au montage, aux VFX en HLSL, à la
+Un éditeur vidéo natif pour Windows et Linux (portage expérimental), consacré au montage, aux VFX en HLSL, à la
 composition par calques, au motion design et au traitement audio. Assemblez des
 clips sur une timeline, construisez vos graphes de traitement d’image et de son,
 puis animez et exportez le résultat.
 
-> **ALPHA · 0.15.0-alpha.2**
+> **ALPHA · 0.15.0-alpha.4**
 >
 > Une version expérimentale destinée aux essais et aux retours ; les fonctions et
 > la compatibilité peuvent encore évoluer. L’alpha 0.15 ajoute un assistant intégré,
 > un CLI et le pilotage de l’éditeur ; cette alpha ajoute quatre profils MCP locaux,
 > dont Free par défaut. Consultez les
-> [notes de version et limites connues](docs/RELEASE_0.15-alpha.2.fr.md).
+> [notes de version et limites connues](docs/RELEASE_0.15-alpha.4.fr.md).
 
 [![Espace de montage ShaderixFrame avec aperçu de composition, clips liés et timeline multipiste](docs/screenshots/editing.png)](docs/screenshots/editing.png)
 
@@ -97,39 +97,41 @@ et l’analyse du signal ; CyUI fournit les composants d’interface communs.
 
 [Ouvrir le manuel français](https://mrmybal.github.io/ShaderixFrame/Documentation.html#/fr/welcome)
 ou [read the English manual](https://mrmybal.github.io/ShaderixFrame/Documentation.html#/en/welcome).
-Les deux ouvrent le même lecteur visuel que le logiciel, avec navigation,
-recherche, captures, schémas et galerie des espaces de travail. Le manuel embarqué correspond à cette
-version ; le manuel en ligne suit le dernier déploiement Pages.
+Les deux ouvrent le même lecteur CyDoc 0.2.0 que le logiciel, avec des entrées par
+objectif, des parcours guidés, une recherche, des captures et une galerie des espaces.
+Le manuel embarqué accompagne cette release. Le manuel en ligne suit le dernier déploiement Pages.
+
+Commencez par [le premier montage](https://mrmybal.github.io/ShaderixFrame/Documentation.html#/fr/quickstart/usage),
+[le choix du graphe](https://mrmybal.github.io/ShaderixFrame/Documentation.html#/fr/composition/graphs)
+ou [le dépannage](https://mrmybal.github.io/ShaderixFrame/Documentation.html#/fr/troubleshooting/usage).
 
 **Help > User Manual** ouvre le fichier fourni `Documentation/Documentation.html`
 par URL `file://` ; **Ctrl+F1** choisit l’aide du panneau actif. Gardez tout le
 dossier `Documentation/`, dont `DocData/`, à côté de l’exécutable. La lecture
 fonctionne hors ligne, sans serveur, CDN ni environnement Node. **Ctrl+K** lance
-la recherche ; les images s’agrandissent dans la fenêtre et **Imprimer le guide**
-ouvre le guide complet.
+la recherche ; images et schémas s’agrandissent dans la fenêtre et **Imprimer le guide**
+ouvre le guide illustré. Les tutoriels indiquent les résultats attendus et le dépannage
+de chaque étape. Le graphe audio parallèle propose une vue textuelle et un mode
+d’exploration facultatif.
 
 ---
 
 ## Installation
 
-La version publiée cible **Windows 10/11 x64** et **Direct3D 11**.
-L’application et l’installateur ne sont pas signés. Les utilisateurs fournissent
-leurs plugins tiers ; les paquets Windows incluent le processus VST3 compatible.
+ShaderixFrame 0.15.0-alpha.4 est disponible pour **Windows 10/11 x64 (Direct3D 11)** et **Linux x64 expérimental (Vulkan, glibc 2.39+)**. Linux nécessite un bureau X11/Wayland avec XWayland, un pilote Vulkan et des polices. Les paquets incluent éditeur, CLI, workers, exemples et manuel hors ligne complet.
 
-1. [Téléchargez la version 0.15.0-alpha.2](https://github.com/MrMybal/ShaderixFrame/releases/tag/v0.15.0-alpha.2).
-   Choisissez l’[installateur par utilisateur](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.2/ShaderixFrame-0.15.0-alpha.2-Setup.exe)
-   ou le [ZIP portable](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.2/ShaderixFrame-0.15.0-alpha.2-windows-x64.zip).
-2. Lancez Setup, ou extrayez toute l’archive portable dans un dossier accessible
-   en écriture. Gardez les processus auxiliaires, exemples, licences et documentation
-   avec l’application.
-3. Lancez `ShaderixFrame.exe`. Ouvrez **File > Open Project** et choisissez
-   `examples/CutStudy.sframe`, ou importez vos médias avec **Ctrl+I**.
+| Système | Installation | Portable |
+| --- | --- | --- |
+| Windows x64 | [Setup par utilisateur](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.4/ShaderixFrame-0.15.0-alpha.4-win-x64-setup.exe) | [ZIP portable complet](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.4/ShaderixFrame-0.15.0-alpha.4-win-x64-portable.zip) |
+| Linux x64 | [Setup `.run`](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.4/ShaderixFrame-0.15.0-alpha.4-linux-x64-setup.run) · [`.deb` local](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.4/ShaderixFrame-0.15.0-alpha.4-linux-x64.deb) | [ZIP portable complet](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.4/ShaderixFrame-0.15.0-alpha.4-linux-x64-portable.zip) |
 
-L’installateur ne demande pas de droits administrateur. L’application distribuée
-ne nécessite pas les sources de Shaderixel ou CyDAW. `--warp` sélectionne le rendu
-D3D11 logiciel. La release fournit les [sommes SHA-256](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.2/SHA256SUMS.txt)
-et les [sources correspondantes avec JUCE](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.2/ShaderixFrame-0.15.0-alpha.2-source.zip).
-Consultez les [limites de l’alpha](docs/RELEASE_0.15-alpha.2.fr.md#limites-connues) avant de l’évaluer.
+1. Lancez le setup ou extrayez le **ZIP portable complet** dans son propre dossier accessible en écriture. Windows et `.run` s’installent par défaut pour le compte courant ; `sudo apt install ./FICHIER.deb` exige des droits administrateur. Aucun dépôt APT éditeur n’est ajouté.
+2. Lancez `ShaderixFrame.exe` sous Windows ou `./ShaderixFrame` sous Linux. Ouvrez **File > Open Project**, puis `examples/CutStudy.sframe`, ou importez avec **Ctrl+I**.
+3. Utilisez **Help > Check for Updates**. Chaque installation ou copie portable gérée utilise son propre moteur `_cyinstall/`. Les réglages et données de l’assistant portables résident dans **UserData/** et suivent la copie déplacée. Gardez projets et médias personnels hors des fichiers du programme, ou dans `Projects/` et `Media/` du portable.
+
+Les mises à jour utilisent le **mode GitHub : HTTPS et SHA-256**, sans signature Ed25519 de release. Les exécutables Windows ne portent pas de signature Authenticode. `*-portable.zip` est le téléchargement utilisateur ; `*-portable-payload.zip` et le ZIP payload de plateforme sont destinés à l’updater. Gardez tous les fichiers du portable extrait ensemble.
+
+Pour un ancien portable/setup alpha.2, ou une installation de développement non publiée ayant adopté Ed25519, suivez [l’installation et la migration](docs/CYINSTALLER.md). Une mise à jour ordinaire ne doit pas affaiblir une politique de confiance signée existante. Les [sommes de contrôle](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.4/SHA256SUMS.txt) et les [sources correspondantes avec JUCE](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.4/ShaderixFrame-0.15.0-alpha.4-source.zip) accompagnent la release. Consultez les [limites connues](docs/RELEASE_0.15-alpha.4.fr.md#limites-connues) et les [prérequis Linux](docs/LINUX.md).
 
 ## Assistant, CLI et MCP
 
@@ -139,12 +141,18 @@ connecté partage ces outils et leurs droits. Les contrôles natifs des plugins 
 l’accessibilité Windows lorsqu’elle est prise en charge. Voir **Pilotage de l’interface**
 dans le manuel embarqué.
 
-ShaderixFrame 0.15.0-alpha.2 intègre **CyMCPSDK 0.7.1** (`34d4bca`) pour un assistant
+ShaderixFrame 0.15.0-alpha.4 intègre **CyMCPSDK 0.7.5** (`35d2d4f`) pour un assistant
 natif, `ShaderixFrameCLI.exe` sans fenêtre et l’accès MCP loopback configurable à un
 éditeur ouvert. Le même registre conserve les 163 opérations de montage. Ouvrez
 **View > Assistant** ou lancez `--assistant`, puis configurez un fournisseur installé
 ou un service de modèles local. Modèles et identifiants restent séparés.
 L’assistant et le compagnon console sont inclus dans les paquets de l’alpha 0.15.
+
+Les sources actuelles intègrent aussi le client C++ CyModelHub. Dans les réglages
+de l’assistant, ouvrez **CyModelHub**, sélectionnez un GGUF texte partagé et
+**Utiliser le GGUF sélectionné**. Indiquez un `llama-server` installé dans les
+réglages de connexion des modèles. Le moteur lit directement le chemin partagé,
+sans copie ni téléchargement. Voir [les modèles partagés](docs/CYMODELHUB.md).
 
 [![Panneau Assistant natif à côté de la composition et de la timeline dans ShaderixFrame alpha 0.15](docs/screenshots/assistant-fr.png)](docs/screenshots/assistant-fr.png)
 
@@ -230,13 +238,15 @@ leurs conditions. Consultez les [licences et sources correspondantes](docs/LICEN
 | --- | --- | --- |
 | [Copie de Shaderixel](vendor/shaderixel) | [Copies autorisées par le propriétaire et provenance](NOTICE.md) | Compilateur de shaders, code de graphes/composition et bibliothèque d’effets ; sources fournies. |
 | [Copie de CyDAW v2](vendor/cydaw2) | [GNU AGPL v3](vendor/cydaw2/LICENSE) | Moteur DSP, validation des graphes, analyse et sources du processus VST3. |
-| [CyUI 1.2.0](https://github.com/MrMybal/CyUI) | [MIT](vendor/cyui/LICENSE) | Modules d’interface native ; sources verrouillées fournies. L’accès au dépôt amont peut nécessiter une autorisation. |
+| [CyUI 1.3.0](https://github.com/MrMybal/CyUI) | [MIT](vendor/cyui/LICENSE) | Modules d’interface native ; sources verrouillées fournies. L’accès au dépôt amont peut nécessiter une autorisation. |
+| [Client CyModelHub 0.1.2](https://github.com/MrMybal/CyModelHub) | [MIT](vendor/cymodelhub/LICENSE-MIT) | Client C++ verrouillé uniquement ; le service Hub séparé et les poids ne sont pas fournis. |
 | [Dear ImGui](https://github.com/ocornut/imgui) | [MIT](vendor/imgui/LICENSE.txt) | Ancrage et interface native ; l’application fournit une cible partagée unique. |
 | [Composants texte/syntaxe de CyUI](vendor/cyui/THIRD_PARTY_NOTICES.md) | [MIT et notices permissives de type HPND](vendor/cyui/THIRD_PARTY_NOTICES.md) | TextEditor, Lexilla, en-têtes Scintilla et données SciTE utilisés par l’éditeur de code. |
 | [JUCE 8.0.15](https://github.com/juce-framework/JUCE) | [Double licence AGPL v3 / commerciale](vendor/juce-license/LICENSE.md) ; option AGPL utilisée ici | Processus VST3 uniquement ; sources exactes et notices des dépendances fournies avec les sources correspondantes. |
 | [OpenFX](https://github.com/AcademySoftwareFoundation/openfx) | [BSD-3-Clause](vendor/openfx/LICENSE.md) | En-têtes OFX natifs et intégration de l’hôte ; certains exemples servent aussi aux tests de développement. |
-| [CyDoc 0.1.0](https://github.com/MrMybal/CyDoc) | [MIT](.CyDocBuild/vendor/cydoc/LICENSE) | Lecteur hors ligne image/galerie et utilitaire natif de liens ; outils de génération séparés. |
-| [CyMCPSDK 0.7.1](https://github.com/MrMybal/CyMCPSDK) | [MIT](vendor/cymcp/LICENSE) | Sources de développement verrouillées pour les opérations, MCP local, les fournisseurs et ChatUI natif ; voir la [provenance](cymcp.lock.json). |
+| [CyDoc 0.2.0](https://github.com/MrMybal/CyDoc) | [MIT](.CyDocBuild/vendor/cydoc/LICENSE) | Lecteur hors ligne image/galerie/graphe et utilitaire natif de liens ; outils de génération séparés. |
+| [CyInstaller 0.1.0](https://github.com/MrMybal/CyInstaller) | [MIT](.cyinstaller/notices/LICENSE) | Installation et mises à jour ; mode GitHub/HTTPS/SHA-256 sans clé éditeur. |
+| [CyMCPSDK 0.7.5](https://github.com/MrMybal/CyMCPSDK) | [MIT](vendor/cymcp/LICENSE) | Sources de développement verrouillées pour les opérations, MCP local, les fournisseurs et ChatUI natif ; voir la [provenance](cymcp.lock.json). |
 
 Les API Windows fournissent D3D11, Media Foundation, WIC et les polices système.
 Les polices système et plugins tiers des utilisateurs ne sont pas redistribués.
@@ -251,6 +261,7 @@ le manuel n’inclut pas d’environnement Three.js.
 | [PrismJS 1.30.0](https://github.com/PrismJS/prism) | [MIT](https://github.com/PrismJS/prism/blob/v1.30.0/LICENSE) | Coloration syntaxique lors de la génération. |
 | [esbuild 0.25.12](https://github.com/evanw/esbuild) | [MIT](https://github.com/evanw/esbuild/blob/v0.25.12/LICENSE.md) | Assemblage de la documentation lors de la génération. |
 | [Happy DOM 21.0.4](https://github.com/capricorn86/happy-dom) | [MIT](https://github.com/capricorn86/happy-dom/blob/v21.0.4/LICENSE) | Vérifications DOM de développement ; absent de l’application et du lecteur distribués. |
+| [Playwright Core 1.65.1](https://github.com/microsoft/playwright) | [Apache-2.0](https://github.com/microsoft/playwright/blob/main/LICENSE) | Vérification du lecteur hors ligne avec un navigateur installé sans interface ; outil de développement non distribué. |
 
 Ces tableaux répertorient les composants principaux, pas toutes les dépendances
 transitives. Conservez [NOTICE.md](NOTICE.md), les [notices des composants CyUI](vendor/cyui/THIRD_PARTY_NOTICES.md)
@@ -262,9 +273,11 @@ et tous les fichiers de licence fournis avec les sources et les paquets Windows.
   · [English showcase](https://mrmybal.github.io/ShaderixFrame/?lang=en).
 - [Documentation française](https://mrmybal.github.io/ShaderixFrame/Documentation.html#/fr/welcome)
   · [English documentation](https://mrmybal.github.io/ShaderixFrame/Documentation.html#/en/welcome).
-- [Notes de version et limites](docs/RELEASE_0.15-alpha.2.fr.md)
-  · [Téléchargements](https://github.com/MrMybal/ShaderixFrame/releases/tag/v0.15.0-alpha.2).
+- [Notes de version et limites](docs/RELEASE_0.15-alpha.4.fr.md)
+  · [Téléchargements](https://github.com/MrMybal/ShaderixFrame/releases/tag/v0.15.0-alpha.4).
 - [Référence MCP et SDK](https://mrmybal.github.io/ShaderixFrame/Documentation.html#/fr/api-links)
   · [Guide de compilation en anglais](docs/BUILDING.md).
 - [Dépôt des sources](https://github.com/MrMybal/ShaderixFrame)
   · [Suivi des problèmes](https://github.com/MrMybal/ShaderixFrame/issues).
+
+Linux native build and validation: [docs/LINUX.md](docs/LINUX.md).

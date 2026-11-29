@@ -14,9 +14,13 @@ Both build/check regenerate the export. CMake copies it beside the executable th
 `--install-only --install APP_DIR`; packaging uses the same installation boundary.
 The compatibility entry point `tools/build_manual.py` accepts the same arguments.
 
-CyDoc is built from its Git checkout with `npm ci` then `npm pack`, and the resulting
+CyDoc **0.2.0** is pinned to main commit `9837f815cdaa67e3206f68e15d04f4700f040dbf`.
+It is built from its Git checkout with `npm ci` then `npm pack`, and the resulting
 archive/helper/licence are pinned together in `cydoc.lock.json`. The package is local,
 not an npm registry dependency. Update all hashes and the npm lock when replacing it.
+Read its packaged `ai/README.md`, `ai/UPDATE.md`, `ai/INTEGRATION.md` and
+`ai/AUTHORING.md` under `node_modules/cydoc/` before changing the integration.
+The manifest version is the application source version, independent of CyDoc's version.
 
 After a protocol change, bootstrap the Release executable with SF_BUILD_HELP=OFF, then
 run `python tools/build_cydoc.py --refresh-mcp build/Release/ShaderixFrame.exe`. Review
@@ -35,9 +39,26 @@ signatures and documentation, never implementation bodies.
 
 Preserve page, heading, media and annotation IDs in both languages. Increment the English
 revision and the reviewed French sourceRevision together after a translation update.
-Keep tree parents identical. Technical identifiers and code examples retain their spelling.
+Keep tree parents and `previous`/`next` destinations identical. These flat frontmatter
+fields choose learning paths independently of tree position; an empty value ends a path.
+Technical identifiers and code examples retain their spelling. Keep illustrated task
+pages searchable as guides. Tutorials use `steps.result` and `steps.troubleshooting`;
+translate both. Static diagrams have concise labels, a description and text alternatives.
 The reader has no build notes, reports, archives, source browser or translation-report page.
-`DocAI.md` remains separate. Only image and gallery are selected; no Three.js is installed.
+`DocAI.md` remains separate. Image, gallery and graph are selected; no Three.js is installed.
+The DSP graph is a routing illustration, with a printable static summary, not an audio engine.
+
+The DOM suite checks both languages, contextual routes, search, media and learning paths.
+For an actual offline browser check on Windows, with Edge or Chrome installed:
+
+```powershell
+node .CyDocBuild/test-offline.mjs
+```
+
+This launches only a headless browser, opens the real `file://` export with network
+access blocked, and saves screenshots and a report under ignored `internal/offline-qa/`.
+Set `SF_HELP_BROWSER` to a Chromium executable on other machines. It requires the locked
+development-only `playwright-core` package, not a downloaded browser or an HTTP server.
 
 The Pages workflow builds this same export, then `node website/pages.mjs` assembles
 only the static showcase and manual in `dist/pages/`. The site root presents the

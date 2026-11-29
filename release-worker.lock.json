@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "artifact": "CyDAWPluginWorker.exe",
-  "sha256": "2e366a073da4fadb305c5d250d0d7698fcbf37d281af5923f16b5e0240b1c3f6",
-  "version": "0.14.0-alpha.1",
+  "sha256": "e24ba5102f15242c9f71d4e571b653389b6ae824c1012d3817327b2f984e0be6",
+  "version": "0.15.0-alpha.4",
   "juce": {
     "version": "8.0.15",
     "commit": "91ad83ae34a81e0833b1a2b0866f54846370ae53"
@@ -11,5 +11,6 @@
     "vendor/cydaw2/src/plugin_worker/PluginWorkerMain.cpp": "7b0463c03bf5d1f1733914d70f56116f6f0e300d3dc6c52b4aee3096478ec1d5",
     "vendor/cydaw2/include/cydaw/plugins/PluginIsolation.h": "42d723d0e4df7b185c7c3df14dbbc30c02aa6c3a2942726900b2e4126e3f4e8b",
     "tools/vst3_worker/CMakeLists.txt": "4d3474df7a7970d6d52fba666cdf7acefed618d201c710ed11a89c1810443c3f"
-  }
+  },
+  "sources_from": "Git index blobs (repository line endings)"
 }

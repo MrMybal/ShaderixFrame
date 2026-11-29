@@ -1,3 +1,4 @@
+#include "platform/Executables.h"
 #include "plugins/IsolatedOfx.h"
 #include <atomic>
 #include <set>
@@ -5,9 +6,9 @@ namespace sf {
 std::string ofxBinary(const std::string &text) {
     auto path = std::filesystem::absolute(sx::Utf8Path(text)).lexically_normal();
     if (std::filesystem::is_directory(path)) {
-        auto inner = path / L"Contents" / L"Win64";
+        auto inner = path / L"Contents" / SF_OFX_BUNDLE;
         if (!std::filesystem::is_directory(inner))
-            throw std::runtime_error("Windows x64 OFX bundle required");
+            throw std::runtime_error("Native x64 OFX bundle required");
         std::filesystem::path found;
         for (auto &item : std::filesystem::directory_iterator(inner))
             if (item.is_regular_file() && item.path().extension() == L".ofx") {
@@ -18,8 +19,8 @@ std::string ofxBinary(const std::string &text) {
         path = found;
     }
     if (path.empty() || !std::filesystem::is_regular_file(path) || path.extension() != L".ofx")
-        throw std::runtime_error("Windows x64 .ofx binary not found");
-    return sx::Narrow(path.wstring());
+        throw std::runtime_error("Native x64 .ofx binary not found");
+    return sx::PathText(path);
 }
 void IsolatedOfx::cleanup() {
     if (shared)
@@ -73,7 +74,7 @@ IsolatedOfx::IsolatedOfx(const std::string &path, const std::string &identifier,
         GetTempPathW(MAX_PATH, temp);
         if (!GetTempFileNameW(temp, L"sfo", 0, name))
             throw std::runtime_error("IPC OFX indisponible");
-        ipc = name;
+        ipc = sx::Utf8Path(sx::Narrow(name));
         file = CreateFileW(name, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
                            OPEN_EXISTING, 0, nullptr);
         if (file == INVALID_HANDLE_VALUE)
@@ -92,14 +93,14 @@ IsolatedOfx::IsolatedOfx(const std::string &path, const std::string &identifier,
         memcpy(shared->identifier, identifier.c_str(), identifier.size() + 1);
         wchar_t exe[32768];
         GetModuleFileNameW(nullptr, exe, 32768);
-        auto worker = std::filesystem::path(exe).parent_path() / L"ShaderixFrameOfxWorker.exe";
+        auto worker = sx::Utf8Path(sx::Narrow(exe)).parent_path() / SF_OFX_WORKER;
         auto quote = [](const std::wstring &s) {
             if (s.find(L'"') != std::wstring::npos)
                 throw std::runtime_error("Chemin OFX invalide");
             return L"\"" + s + L"\"";
         };
         auto command =
-            quote(worker.wstring()) + L" " + quote(ipc.wstring()) + L" " + quote(sx::Widen(binary));
+            quote(sx::PathWide(worker)) + L" " + quote(sx::PathWide(ipc)) + L" " + quote(sx::Widen(binary));
         STARTUPINFOW startup{};
         startup.cb = sizeof(startup);
         startup.dwFlags = STARTF_USESHOWWINDOW;

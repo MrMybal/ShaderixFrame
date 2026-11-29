@@ -4,6 +4,13 @@ ShaderixFrame is developed and maintained by Cyberalien. Original ShaderixFrame 
 is licensed under GNU Affero General Public License version 3 (AGPL-3.0-only); see LICENSE.
 Existing third-party copyright notices and licences remain applicable.
 
+CyInstaller 0.1.0 supplies the separate installer/updater engine under MIT. The
+trusted engine fingerprints are in `.cyinstaller/engine.lock.json`; its licence
+and dependency notices are copied into `licenses/cyinstaller/` in application
+packages. Application releases explicitly use GitHub mode (HTTPS and SHA-256), without
+an Ed25519 publisher key or release signature. Engine release v0.1.0, revision
+410d520, is pinned in the platform locks.
+
 - `vendor/shaderixel/`: owner-authorized copies of Shaderixel's theme, common/JSON
   types, EffectGraph compiler, document graph, NodeEditor, blending shaders and
   **406** effect/generator shaders. Deterministic adapters in `src/adapters` and
@@ -21,8 +28,8 @@ Existing third-party copyright notices and licences remain applicable.
   The matching source release includes the JUCE source used by the worker,
   including its dependencies and their notices. Unused Android Firebase demo
   configurations are omitted. See `docs/LICENSING.md`.
-- `vendor/cyui/`: [CyUI](https://github.com/MrMybal/CyUI) 1.2.0, commit
-  `6ef01cfcdb197f3a89d64618ce5ef8818c704728`, under [MIT](https://github.com/MrMybal/CyUI/blob/6ef01cfcdb197f3a89d64618ce5ef8818c704728/LICENSE). The licence is also provided locally in `vendor/cyui/LICENSE` and in the package. It supplies common
+- `vendor/cyui/`: [CyUI](https://github.com/MrMybal/CyUI) 1.3.0, commit
+  `1e9ed1f5fb6981fb54644184766c44a3cb93691e`, under [MIT](https://github.com/MrMybal/CyUI/blob/1e9ed1f5fb6981fb54644184766c44a3cb93691e/LICENSE). The licence is also provided locally in `vendor/cyui/LICENSE` and in the package. It supplies common
   controls, themes, fonts, canvases, nodes, curves, source timelines, plots,
   inspectors and code editing. Its own ImGui copy is omitted: the application
   provides the single ImGui target. CodeEditor includes the MIT TextEditor;
@@ -32,17 +39,25 @@ Existing third-party copyright notices and licences remain applicable.
   `vendor/cyui/THIRD_PARTY_NOTICES.md` and `cyui.lock.json`.
 - `vendor/imgui/`: the Dear ImGui docking snapshot used by Shaderixel; MIT licence
   in `vendor/imgui/LICENSE.txt`, distributed as `IMGUI-LICENSE.txt`.
-- `vendor/cymcp/`: CyMCPSDK 0.7.1 development sources, commit
-  `34d4bcae126bc83d1a2925b5047dac36e3d09d92`, MIT. The selected build snapshot and
-  fingerprints are recorded in `cymcp.lock.json`. Core, Platform, Http, MCP, AI
-  and ChatUI are linked statically. Local engine/dependency installation, examples,
+- `vendor/cymcp/`: CyMCPSDK 0.7.5 development sources, commit
+  `35d2d4fd85982d3d0ba278594e85fa37f325b4f2`, MIT. The selected build snapshot and
+  fingerprints are recorded in `cymcp.lock.json`. Core, Platform, Http, MCP, AI, Local
+  and ChatUI are linked statically. The LocalEngine launcher opens shared GGUF files
+  with a user-supplied llama-server. Engine/dependency installation, examples,
   benchmark and SDK test applications are disabled. nlohmann/json, cpp-httplib and
-  PicoSHA2 retain their MIT notices under `licenses/cymcp/`. ChatUI reuses the
+  PicoSHA2 retain their MIT notices under `licenses/cymcp/`. HTTP clients use
+  libcurl (curl license, `licenses/cymcp/third_party/curl/COPYING`); the local
+  Windows build uses static libcurl with Windows Schannel. ChatUI reuses the
   application's single ImGui context and CyUI DocumentViews; MD4C is MIT and
   JetBrains Mono is SIL OFL 1.1. Their notices accompany `licenses/cyui/`.
-- `.CyDocBuild/vendor/cydoc/`: CyDoc 0.1.0 and its C++ local-route helper, MIT licence, pinned
-  at `6ddf9a582defb2f11fbb3f992afef6f98dcadc93`. Provenance and SHA-256 hashes are
-  in `.CyDocBuild/cydoc.lock.json`. The offline reader exports image/gallery modules and static
+- `vendor/cymodelhub/`: CyModelHub client 0.1.2, commit
+  `bda477b76f563fef6b02213fe630a87530399c9f`, MIT (`LICENSE-MIT`). Only the client
+  and its MIT platform helper compile; the separate GPL service, desktop app, CLI
+  and MCP relay are not built or bundled. nlohmann/json 3.12.0 is MIT. The source
+  lock is `cymodelhub.lock.json`; packages retain notices in `licenses/cymodelhub/`.
+- `.CyDocBuild/vendor/cydoc/`: CyDoc 0.2.0 and its C++ local-route helper, MIT licence, pinned
+  at `9837f815cdaa67e3206f68e15d04f4700f040dbf`. Provenance and SHA-256 hashes are
+  in `.CyDocBuild/cydoc.lock.json`. The offline reader exports image/gallery/graph modules and static
   SVG diagrams; no Three.js runtime is included. Licence copies accompany the
   source and the Windows package under `licenses/cydoc/` and `Documentation/DocData/licenses/`.
 - `vendor/openfx/`: ASWF OpenFX headers/examples at commit
@@ -61,3 +76,13 @@ users retain their own licences and are not included in the release.
 
 This licence grant concerns this distribution. It does not change the licensing
 or ownership of the separate Shaderixel or CyDAW projects.
+
+Native Linux build dependencies are recorded in `linux-dependencies.lock.json` and
+`imgui-sdl2.lock.json`. DXVK Native 2.6.1 is built from source under Zlib; its
+libdisplay-info dependency is MIT. The two local DXVK changes supply an unknown
+SDL display refresh rate and reduce default native logging. vkd3d 2.2's native
+HLSL compiler is LGPL-2.1-or-later; its optional conditional optimization is
+bounded by the accompanying patch. The original compiler source and patch are
+included in the Linux package. No Wine runtime is used. SDL2 is Zlib; Pango,
+Cairo, FFmpeg and bundled distribution libraries retain their separate notices
+in `licenses/linux/`. GPU drivers and glibc remain operating-system components.

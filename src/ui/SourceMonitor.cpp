@@ -147,7 +147,7 @@ void Editor::mediaBin() {
         auto path = dialog(false, L"Media\0*.mp4;*.mov;*.mkv;*.avi;*.wmv;*.wav;*.mp3;*.flac;*.aac;*.png;*.jpg;*.jpeg;*.bmp\0All\0*.*\0\0",
                            nullptr);
         if (!path.empty()) {
-            auto absolute = sx::Narrow(std::filesystem::absolute(sx::Utf8Path(path)).wstring());
+            auto absolute = sx::PathText(std::filesystem::absolute(sx::Utf8Path(path)));
             if (std::find(s.project.bin.begin(), s.project.bin.end(), absolute) == s.project.bin.end()) {
                 s.history.checkpoint(s.project, "Source editing");
                 s.project.bin.push_back(absolute);
@@ -178,7 +178,7 @@ void Editor::mediaBin() {
     int columns = std::max(1, int((width + 6) / (card + 6)));
     int column = 0;
     for (auto &path : media) {
-        std::string name = sx::Narrow(sx::Utf8Path(path).filename().wstring());
+        std::string name = sx::PathText(sx::Utf8Path(path).filename());
         if (!binFilter.empty()) {
             auto lower = [](std::string text) {
                 for (auto &c : text)
@@ -432,7 +432,7 @@ void Editor::sourcePanel() {
         }
     }
     // Header.
-    auto name = sx::Narrow(sx::Utf8Path(sourcePath).filename().wstring());
+    auto name = sx::PathText(sx::Utf8Path(sourcePath).filename());
     ImGui::AlignTextToFramePadding();
     ImGui::TextUnformatted(name.c_str());
     ImGui::SameLine();

@@ -53,10 +53,10 @@ def validate_export():
     assert [item['code'] for item in manifest['locales']] == ['en', 'fr']
     assert manifest['logo'] == 'assets/app-logo.png'
     assert {p.name for p in OUTPUT.iterdir()} == {'Documentation.html', 'DocAI.md', 'DocData', 'index.html'}
-    for name in ('data.js', 'viewer.js', 'viewer-app.js', 'viewer.css', 'shaderixframe.css', 'media-image.js', 'media-gallery.js',
+    for name in ('data.js', 'viewer.js', 'viewer-app.js', 'viewer.css', 'shaderixframe.css', 'media-image.js', 'media-gallery.js', 'media-graph.js',
                  'licenses/CyDoc-LICENSE.txt', 'print-en.html', 'print-fr.html'):
         assert (data / name).is_file(), name
-    for module in ('video', 'gif', 'mesh', 'graph'):
+    for module in ('video', 'gif', 'mesh'):
         assert not (data / ('media-' + module + '.js')).exists(), module
     assert not (WORK / 'node_modules/three').exists(), 'Mesh peer must not enter app dependencies'
     by_locale = {locale: {p['id']: p for p in manifest['pages'] if p['locale'] == locale} for locale in ('en', 'fr')}
@@ -66,6 +66,7 @@ def validate_export():
         assert en['text'].strip() and fr['text'].strip(), id
         assert en['text'] != fr['text'], 'Untranslated page: ' + id
         assert en.get('parent') == fr.get('parent'), id
+        assert en.get('previous') == fr.get('previous') and en.get('next') == fr.get('next'), id
         assert {h['id'] for h in en['headings']} == {h['id'] for h in fr['headings']}, id
         assert set(en.get('anchors', [])) == set(fr.get('anchors', [])), id
         assert en.get('kind') != 'source' and not en.get('sourcePageId'), id
@@ -83,11 +84,11 @@ def validate_export():
     html = (OUTPUT / 'Documentation.html').read_text('utf-8')
     assert '<iframe' not in html and 'type="module"' not in html
     assert 'http://' not in html and 'https://' not in html
-    for file in ('viewer-app.js', 'media-image.js', 'media-gallery.js'):
+    for file in ('viewer-app.js', 'media-image.js', 'media-gallery.js', 'media-graph.js'):
         assert 'fetch(' not in (data / file).read_text('utf-8'), file
     allowed = {'Documentation.html', 'DocAI.md', 'index.html'}
     allowed.update('DocData/' + name for name in ('manifest.json', 'translation-report.json', 'data.js', 'viewer.js',
-        'viewer-app.js', 'viewer.css', 'shaderixframe.css', 'media-image.js', 'media-gallery.js',
+        'viewer-app.js', 'viewer.css', 'shaderixframe.css', 'media-image.js', 'media-gallery.js', 'media-graph.js',
         'licenses/CyDoc-LICENSE.txt', 'print-en.html', 'print-fr.html'))
     allowed.update('DocData/assets/' + p.relative_to(WORK / 'assets').as_posix()
                    for p in (WORK / 'assets').rglob('*') if p.is_file())
@@ -96,7 +97,7 @@ def validate_export():
         if path.is_file():
             assert path.relative_to(OUTPUT).as_posix() in allowed, 'Unexpected documentation resource: ' + str(path)
             assert path.suffix.lower() not in ('.cpp', '.h', '.hpp', '.hlsl', '.tgz', '.sframe', '.log', '.map', '.py'), path
-    print(f'CyDoc verified: {len(by_locale["en"])} pages in each language; complete EN/FR, image + gallery, public API only')
+    print(f'CyDoc verified: {len(by_locale["en"])} pages in each language; complete EN/FR, image + gallery + graph, public API only')
 
 
 def install_export(destination):

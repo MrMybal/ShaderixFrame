@@ -4,13 +4,15 @@ title: Timeline, pistes et navigation
 description: Lisez l’arrangement et naviguez de la séquence jusqu’aux images et échantillons.
 section: Guide utilisateur
 parent: welcome
+previous: source
+next: editing
 order: 6
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Lisez l’arrangement et naviguez de la séquence jusqu’aux images et échantillons.
 
-## Utilisation {#usage}
+## Naviguer dans le temps et organiser les pistes {#usage}
 
 ```image
 {"id": "timeline-image-1", "src": "assets/editing.png", "alt": "La pellicule du rendu final se trouve au-dessus des pistes image et audio.", "controls": "minimal", "annotations": [{"id": "navigator", "type": "rect", "x": 0.31, "y": 0.54, "toX": 0.77, "toY": 0.59, "label": "Bande de navigation"}]}

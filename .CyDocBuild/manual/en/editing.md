@@ -4,13 +4,15 @@ title: Selection, trimming and retiming
 description: Edit linked clips precisely while preserving synchronization.
 section: User guide
 parent: timeline
+previous: timeline
+next: transitions
 order: 7
-revision: 3
+revision: 4
 ---
 
 Edit linked clips precisely while preserving synchronization.
 
-## Using this feature {#usage}
+## Select, trim and retime linked clips {#usage}
 
 | Tool | Key | Gesture |
 | --- | --- | --- |

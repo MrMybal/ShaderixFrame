@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/MrMybal/CyModelHub",
+  "revision": "bda477b76f563fef6b02213fe630a87530399c9f",
+  "version": "0.1.2",
+  "scope": "MIT client only",
+  "files": {
+    "CMakeLists.txt": "7843b554636215e418813b9a094bb7e2782ae80d0f7b71f4dc88f54489cb363e",
+    "docs/INTEGRATION.fr.md": "f7cba1fa97fef7473bc9f6af23fdfb2394161f1e15be6a0c3624f1a40ce0c27a",
+    "docs/INTEGRATION.md": "e836925d5db9c91bbf8cc8723e3aa26c307bf4a69c2e06f64619382b40c9b313",
+    "examples/client/ensure_model.cpp": "4541e78d2065dfeecf3198a2b153aacf9d804190ce18c959039f18513736fcdb",
+    "include/cymodelhub/client.hpp": "be41b1238b98b06c81f41c9f0e897ef0a07c920c5705fd62ea16cfaa9bb50ed9",
+    "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "LICENSE-MIT": "87f55d45ebf235409f60234ef4fad2d211738bc2a1e2375e2103372eb33f6405",
+    "README.md": "0116340531b7b4d52d841cb1d52fbf7bf23a57d6f8920dbeb0789df667f956e4",
+    "src/client.cpp": "a64ad747dcd6fa2b415ad868061bae0350b7f4194d06b2d6885b8173e4412398",
+    "src/platform.cpp": "a5e9d5890cb550b16cb4c499378f8b55e9364da88705a6ad24770b0431a8c73f",
+    "src/platform.hpp": "c8cc121e2e504c669035e341e5476957e10372e81bbb4100ee39e5f47fe41c04",
+    "third_party/nlohmann/json.hpp": "aaf127c04cb31c406e5b04a63f1ae89369fccde6d8fa7cdda1ed4f32dfc5de63",
+    "third_party/nlohmann/LICENSE.MIT": "46a65cffd1ea955132d95a8dd921640714a8d6b537d2e4e482d31145ae95b603",
+    "VERSION.md": "af0f306a9d328867ed851db38b48960c9292d7091aba7d648b35bfc12bd15805"
+  }
+}

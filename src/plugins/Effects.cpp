@@ -146,7 +146,7 @@ void EffectLibrary::scan(const std::filesystem::path &root) {
     auto add = [&](const std::filesystem::path &manifest, bool builtin) {
         try {
             std::string text;
-            sx::ReadTextFile(sx::Narrow(manifest.wstring()), text);
+            sx::ReadTextFile(sx::PathText(manifest), text);
             Json j;
             std::string err;
             if (!Json::Parse(text, j, &err))
@@ -172,7 +172,7 @@ void EffectLibrary::scan(const std::filesystem::path &root) {
                 if (relative.empty() || *relative.begin() == L".." ||
                     !std::filesystem::is_regular_file(source))
                     throw std::runtime_error("Shader is outside the plugin folder or was not found");
-                if (!sx::ReadTextFile(sx::Narrow(source.wstring()), d.code))
+                if (!sx::ReadTextFile(sx::PathText(source), d.code))
                     throw std::runtime_error("Cannot read shader");
                 d.parameters = effectParameters(d.code);
                 d.inputs = effectInputs(d.code);
@@ -182,7 +182,7 @@ void EffectLibrary::scan(const std::filesystem::path &root) {
                 definitions.push_back(d);
             }
         } catch (const std::exception &e) {
-            diagnostics.push_back(sx::Narrow(manifest.wstring()) + ": " + e.what());
+            diagnostics.push_back(sx::PathText(manifest) + ": " + e.what());
         }
     };
     if (std::filesystem::exists(root / "shaders/effects.json"))

@@ -4,13 +4,15 @@ title: Montage audio et nettoyage
 description: Rognez le son, préservez la synchro et préparez voix ou musique.
 section: Guide utilisateur
 parent: welcome
+previous: welcome#start
+next: mixer
 order: 23
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Rognez le son, préservez la synchro et préparez voix ou musique.
 
-## Utilisation {#usage}
+## Monter et nettoyer le son {#usage}
 
 Les clips audio vivent sur les pistes et peuvent être liés à l’image. Glissez les poignées de fondu pour éviter les ruptures. La ligne de gain va de -60 à +12 dB ; double-clic revient à 0 dB. Zoomez pour repérer attaques et passages calmes. Gain et panoramique de clip précèdent la chaîne de piste.
 

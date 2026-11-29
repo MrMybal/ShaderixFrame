@@ -6,9 +6,11 @@
 #include <cydaw/engine/AudioAnalysis.h>
 #include <functional>
 #include <memory>
+#ifdef _WIN32
 #include <mfidl.h>
 #include <mfreadwrite.h>
 #include <mmsystem.h>
+#endif
 #include <windows.h>
 #include <wrl/client.h>
 
@@ -54,7 +56,12 @@ struct MediaAsset {
     float sample(size_t n) const { return diskPcm ? diskPcm->data[n] : pcm[n]; }
     std::vector<float> peaks;
     float peakCeiling = 1e-6f;
+#ifdef _WIN32
     Com<IMFSourceReader> reader;
+#else
+    struct Decoder;
+    std::shared_ptr<Decoder> reader;
+#endif
     void open(const std::string &source, const std::filesystem::path &cacheDirectory = {},
               bool decodeAudio = true);
     const Image &at(double seconds);
@@ -127,6 +134,7 @@ class MediaCache {
     void mix(const Project &project, double time, unsigned frames, std::vector<float> &out);
 };
 class AudioOutput {
+#ifdef _WIN32
     HWAVEOUT device = nullptr;
     static constexpr unsigned blockFrames = 1024, blockCount = 8;
     struct Block {
@@ -135,6 +143,10 @@ class AudioOutput {
         bool prepared = false;
     };
     std::array<Block, blockCount> blocks;
+#else
+    uint32_t device = 0;
+    static constexpr unsigned blockFrames = 1024, blockCount = 8;
+#endif
     double origin = 0;
     uint64_t queued = 0;
     bool running = false;

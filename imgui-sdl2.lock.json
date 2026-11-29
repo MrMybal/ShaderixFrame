@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/ocornut/imgui",
+  "revision": "64944b4520b30772de8dbf0b37d0311746477a32",
+  "matching_host_imgui_header": true,
+  "files": {
+    "imgui_impl_sdl2.cpp": "0b17c427dc74b0cc568e2a9500bae9e9054509c39987b608c9ed35111555dcf5",
+    "imgui_impl_sdl2.h": "595b2891c2d6a02725b1973141a9a62531e7e4242c6444dfda7fb5e0088444cb",
+    "LICENSE.txt": "173506a2d6f7fb67990d257fb2507f188690eca39060c39469ae7bef43aae2a3"
+  }
+}

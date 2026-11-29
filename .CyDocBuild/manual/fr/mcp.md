@@ -3,9 +3,11 @@ id: mcp
 title: Automatisation MCP intégrée
 description: Utilisez l’assistant intégré, le terminal et MCP avec les mêmes opérations de l’application.
 section: Guide utilisateur
-parent: api-links
+parent: welcome
+previous: welcome#start
+next: api-links
 order: 33
-sourceRevision: 8
+sourceRevision: 12
 ---
 
 Utilisez l’assistant intégré, le terminal et MCP avec les mêmes opérations de l’application.
@@ -41,6 +43,8 @@ Lancez ShaderixFrame.exe avec --mcp pour exposer JSON-RPC 2.0 par entrée/sortie
 {"type": "note", "title": "Alpha 0.15", "body": "L’assistant et le compagnon console sont fournis avec cette alpha. Les anciens paquets 0.14 ne les contiennent pas. Les fournisseurs, modèles et identifiants se configurent séparément."}
 ```
 
+Sous Linux, utilisez `ShaderixFrame` et `ShaderixFrameCLI` sans `.exe` dans les commandes ci-dessous.
+
 ## Assistant intégré {#assistant}
 
 Ouvrez **View > Assistant**, ou démarrez avec `--assistant`. Le panneau utilise ChatUI de CyMCPSDK et le rendu Markdown natif CyUI. Dans **Paramètres de l’assistant**, détectez les fournisseurs installés, choisissez une connexion détectée ou renseignez son identifiant et ses paramètres, puis utilisez **Connecter / Nouveau chat**. La détection s’exécute sur un worker et n’envoie aucun message. Une erreur ne provoque jamais de changement silencieux de fournisseur.
@@ -50,6 +54,12 @@ Utilisez un service Ollama, LM Studio ou llama.cpp existant pour les modèles lo
 **L’IA peut utiliser les outils de l’application** joint le registre partagé à la prochaine connexion. Les transports capables d’appeler ces outils comprennent les outils dynamiques Codex et les appels de fonctions des API compatibles. Les autres agents natifs nécessitent leur propre connexion MCP configurée ; joindre les outils à un transport incompatible produit une erreur. Les droits de l’agent natif restent distincts des droits de l’application.
 
 Les réponses arrivent progressivement dans la transcription. Annuler interrompt le tour actif tout en conservant sa réponse partielle. Les erreurs restent visibles. Les pièces jointes choisies dans le compositeur sont chargées sur son worker et transmises seulement lors de l’envoi. Les types acceptés dépendent du fournisseur et du modèle. Activez **Enregistrer l’historique de conversation** pour des points de reprise privés et atomiques dans le dossier des conversations. La restauration utilise l’identifiant choisi et la session native exacte enregistrée ; aucun tour n’est automatiquement renvoyé. Reconnecter conserve cette session.
+
+## Modèles partagés avec CyModelHub {#shared-models}
+
+Dans les paramètres de l’assistant, ouvrez **CyModelHub** pour parcourir le catalogue partagé. Sélectionnez un GGUF texte puis **Utiliser le GGUF sélectionné**. Dans les réglages de connexion des modèles, indiquez votre `llama-server` installé ; l’exécutable facultatif du service remplace la découverte CyModelHub habituelle (`CYMODELHUB_SERVICE` fonctionne aussi). Enregistrez ces réglages dans la configuration existante de l’assistant. Un service indisponible affiche un lien vers le setup officiel.
+
+Les requêtes au catalogue et le démarrage du moteur s’exécutent sur un worker. L’identité choisie et la compatibilité GGUF/texte sont contrôlées avant l’ouverture directe du chemin partagé retourné. Aucune copie du modèle, aucun téléchargement automatique ni preuve d’empreinte n’est annoncée. Installez les modèles absents dans CyModelHub puis actualisez. Les autres formats restent visibles mais ce moteur ne les charge pas. La sélection habituelle des modèles des fournisseurs reste disponible. Fermer l’application arrête seulement son moteur local et laisse CyModelHub actif.
 
 ## Ligne de commande {#cli}
 
@@ -68,6 +78,8 @@ Utilisez `--args=arguments.json` à la place du JSON en ligne si les guillemets 
 ## Rejoindre l’éditeur ouvert {#instances}
 
 Dans les paramètres de l’assistant, **Démarrer le MCP local** démarre un serveur HTTP sur `127.0.0.1`. Free est le profil par défaut : utilisez **Copier l’adresse MCP** et connectez-vous avec cette adresse seule. L’adresse finit par `/mcp` ; les appels JSON SDK directs utilisent `/v1`. Aucune interface réseau publique n’est ouverte. Les contrôles Host et Origin restent actifs. Le serveur démarre uniquement sur demande.
+
+CyMCPSDK 0.7.5 publie `GET /.well-known/cymcp` sur ce même port. Cette annonce publique contient uniquement `protocol`, `path`, `name`, `version` et `requiresToken`, y compris en profil Protégé sans jeton. La version correspond à celle du serveur MCP du SDK ; `status` retourne la version de l’application. Aucun identifiant secret ni catalogue d’outils n’est publié dans l’annonce. CyMCPHub assure le scan des ports et vérifie l’identité MCP ; ShaderixFrame ne scanne pas les autres applications.
 
 ```powershell
 ShaderixFrame.exe --mcp-http --mcp-info=private/instance.json --assistant
@@ -88,9 +100,17 @@ Remplacez `PORT` par le port affiché dans les paramètres de l’assistant. `--
 
 Définissez `"access_profile": "protected"` dans la configuration d’automatisation, ou utilisez `--mcp-profile=protected` avec l’un des deux exécutables. Les identifiants sont `free`, `local_controlled`, `token_only` et `protected` (`protected_access` est aussi accepté). Un choix explicite est conservé. Les fichiers existants sans ce champ utilisent Free ; une valeur invalide produit une erreur. Le profil de la ligne de commande remplace celui du fichier pour ce processus.
 
-Les paramètres de l’assistant permettent aussi d’enregistrer un profil en conservant les autres champs. Redémarrez l’application pour l’appliquer ; le serveur ouvert conserve son profil actuel. Sans `--automation-config`, le choix est enregistré dans `%LOCALAPPDATA%/ShaderixFrame/Assistant/automation.json`. Une configuration personnalisée reste le fichier sélectionné.
+Les paramètres de l’assistant permettent aussi d’enregistrer un profil en conservant les autres champs. Redémarrez l’application pour l’appliquer ; le serveur ouvert conserve son profil actuel. Sans `--automation-config`, le choix utilise `automation.json` dans le dossier Assistant de cette copie :
 
-Assistant, CLI et MCP partagent le même registre d’opérations. Free et Jeton seul utilisent `Policy::allow_all()` et autorisent modifications, Undo, sauvegarde et remplacement des projets non enregistrés sans case d’écriture ni confirmation de remplacement. Les 163 opérations métier et 23 opérations d’interface conservent schémas d’arguments, validation du projet, retour arrière et exécution sur le thread propriétaire. Free n’installe aucun shell et n’ajoute aucun outil externe non sélectionné.
+| Copie | Dossier Assistant |
+| --- | --- |
+| Installation Windows | `%LOCALAPPDATA%/ShaderixFrame/Assistant` |
+| Installation Linux | `$XDG_CONFIG_HOME/ShaderixFrame/Assistant`, normalement `~/.config/ShaderixFrame/Assistant` |
+| Portable géré, sur les deux systèmes | `UserData/config/Assistant` dans le dossier de ce portable |
+
+Une configuration personnalisée reste le fichier sélectionné.
+
+Assistant, CLI et MCP partagent le même registre d’opérations. Free et Jeton seul autorisent modifications, Undo, sauvegarde et remplacement des projets non enregistrés sans case d’écriture ni confirmation de remplacement. Les 163 opérations métier et 23 opérations d’interface conservent schémas d’arguments, validation du projet, retour arrière et exécution sur le thread propriétaire. Free n’installe aucun shell et n’ajoute aucun outil externe non sélectionné.
 
 Dans les profils contrôlés, **Autoriser les modifications de l’application** ou `--allow-changes` active l’écriture ; un CLI connecté ne peut pas l’accorder. Remplacer le travail non enregistré nécessite aussi **Autoriser un remplacement** ou `--confirm-discard` en mode autonome. La saisie simulée ne peut accorder ces droits ni changer le profil enregistré. Aucun appel n’est rejoué après expiration, annulation ou référence expirée. L’authentification du fournisseur et les droits des agents natifs restent séparés.
 

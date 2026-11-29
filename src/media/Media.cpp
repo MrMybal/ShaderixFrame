@@ -3,11 +3,14 @@
 #include "render/Renderer.h"
 #include <fstream>
 #include <iomanip>
+#ifdef _WIN32
 #include <mfapi.h>
 #include <mferror.h>
 #include <propvarutil.h>
 #include <sstream>
 #include <wincodec.h>
+#endif
+#include <sstream>
 
 namespace sf {
 void check(HRESULT hr, const char *what) {
@@ -17,6 +20,7 @@ void check(HRESULT hr, const char *what) {
         throw std::runtime_error(s.str());
     }
 }
+#ifdef _WIN32
 static Com<IMFSourceReader> makeReader(const std::string &p) {
     Com<IMFAttributes> a;
     check(MFCreateAttributes(&a, 2), "Media attributes");
@@ -54,7 +58,7 @@ PcmMapping::~PcmMapping() {
 }
 static uint64_t mediaFingerprint(const std::string &source) {
     auto path = std::filesystem::weakly_canonical(sx::Utf8Path(source));
-    auto text = sx::Narrow(path.wstring()) + "|" + std::to_string(std::filesystem::file_size(path)) + "|" +
+    auto text = sx::PathText(path) + "|" + std::to_string(std::filesystem::file_size(path)) + "|" +
                 std::to_string(std::filesystem::last_write_time(path).time_since_epoch().count());
     uint64_t hash = 14695981039346656037ull;
     for (unsigned char c : text) {
@@ -90,7 +94,7 @@ static void videoArea(IMFMediaType *type, MediaAsset &asset);
 void MediaAsset::open(const std::string &source, const std::filesystem::path &cacheDirectory,
                       bool decodeAudio) {
     path = source;
-    auto ext = sx::Utf8Path(path).extension().wstring();
+    auto ext = sx::PathWide(sx::Utf8Path(path).extension());
     std::transform(ext.begin(), ext.end(), ext.begin(), ::towlower);
     image = ext == L".png" || ext == L".jpg" || ext == L".jpeg" || ext == L".bmp" || ext == L".tif" ||
             ext == L".tiff" || ext == L".exr";
@@ -170,7 +174,7 @@ void MediaAsset::open(const std::string &source, const std::filesystem::path &ca
             std::ofstream cacheStream;
             uint64_t cachedSamples = 0;
             if (!cachePath.empty()) {
-                cacheOutput = std::make_unique<AtomicFile>(sx::Narrow(cachePath.wstring()));
+                cacheOutput = std::make_unique<AtomicFile>(sx::PathText(cachePath));
                 cacheStream.open(cacheOutput->path(), std::ios::binary);
                 uint64_t header[] = {0x314d43504653ull, fingerprint, 0};
                 cacheStream.write(reinterpret_cast<const char *>(header), sizeof(header));
@@ -355,6 +359,7 @@ const Image &MediaAsset::at(double seconds) {
     }
     return frame;
 }
+#endif
 MediaAsset &MediaCache::getBlocking(const std::string &p) {
     auto i = assets.find(p);
     if (i != assets.end()) {
@@ -727,6 +732,7 @@ void MediaCache::mixEngine(const Project &p, double time, unsigned frames, std::
     loudness.push(out);
     lastMixEnd = time + frames / 48000.;
 }
+#ifdef _WIN32
 bool AudioOutput::available() {
     if (device)
         return true;
@@ -867,7 +873,7 @@ static void putSample(IMFSinkWriter *w, DWORD stream, const BYTE *data, DWORD by
 }
 void exportVideo(const Project &p, MediaCache &m, Renderer &r, const std::string &path,
                  const std::function<bool(float)> &progress, ExportRange range) {
-    auto extension = sx::Utf8Path(path).extension().wstring();
+    auto extension = sx::PathWide(sx::Utf8Path(path).extension());
     std::transform(extension.begin(), extension.end(), extension.begin(), ::towlower);
     if (extension == L".avi") {
         exportAvi(p, m, r, path, progress, range);
@@ -952,6 +958,7 @@ void exportVideo(const Project &p, MediaCache &m, Renderer &r, const std::string
         throw ExportCancelled();
     output.commit();
 }
+#endif
 void exportWav(const Project &p, MediaCache &m, const std::string &path,
                const std::function<bool(float)> &progress, ExportRange range) {
     m.resetAudio();
@@ -1026,11 +1033,11 @@ void exportImages(const Project &p, MediaCache &media, Renderer &renderer, const
             auto file = staging / name;
             created.push_back(file);
             if (p.imageFormat == "exr16")
-                writeExr(renderer.readbackFloat(), sx::Narrow(file.wstring()));
+                writeExr(renderer.readbackFloat(), sx::PathText(file));
             else if (p.imageFormat == "png16")
-                writePng16(renderer.readbackFloat(true), sx::Narrow(file.wstring()));
+                writePng16(renderer.readbackFloat(true), sx::PathText(file));
             else
-                writePng(renderer.readback(), sx::Narrow(file.wstring()));
+                writePng(renderer.readback(), sx::PathText(file));
         }
         Json manifest = Json::Object();
         manifest["fps"] = p.fps;
@@ -1060,6 +1067,7 @@ void exportImages(const Project &p, MediaCache &media, Renderer &renderer, const
         throw;
     }
 }
+#ifdef _WIN32
 void writePng(const Image &i, const std::string &path) {
     AtomicFile output(path);
     auto f = wic();
@@ -1162,6 +1170,7 @@ void exportGif(const Project &p, MediaCache &media, Renderer &renderer, const st
     if (progress)
         progress(1);
 }
+#endif
 std::vector<std::pair<double, double>> detectSilences(const MediaAsset &asset, double begin, double end,
                                                       float thresholdDb, double minLength) {
     constexpr size_t window = 480;

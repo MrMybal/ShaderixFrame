@@ -4,13 +4,15 @@ title: Workspaces and windows
 description: Arrange the interface, detach panels and choose a theme or language.
 section: User guide
 parent: welcome
+previous: quickstart#usage
+next: projects
 order: 2
-revision: 3
+revision: 4
 ---
 
 Arrange the interface, detach panels and choose a theme or language.
 
-## Using this feature {#usage}
+## Choose and arrange your workspace {#usage}
 
 | Workspace | Shortcut | Use |
 | --- | --- | --- |
@@ -23,7 +25,7 @@ Arrange the interface, detach panels and choose a theme or language.
 
 Close a panel with its tab cross; reopen it from View. Drag tab headers to rearrange docking, or outside the main window to make a native window on another monitor. Each workspace remembers panels, sizes and arrangement. View > Reset This Workspace restores a usable layout. The CyDoc manual opens in a separate browser window beside any workspace.
 
-View > Appearance offers the CyUI themes, compact/comfortable density and English/French interface. English is the default. Ctrl+Shift+P opens the command palette; type a command or panel name and press Enter. Personal appearance, keyboard and workspace preferences are stored beside the executable; they are not project content.
+View > Appearance offers the CyUI themes, compact/comfortable density and English/French interface. English is the default. Ctrl+Shift+P opens the command palette; type a command or panel name and press Enter. Personal appearance, keyboard and workspace preferences are separate from the project. Managed installations keep them in the user configuration directory; portable and development copies keep them beside the executable.
 
 [Keyboard and mouse reference](doc:shortcuts)
 

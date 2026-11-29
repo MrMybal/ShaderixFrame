@@ -1,0 +1,61 @@
+--- a/libs/vkd3d-shader/hlsl_codegen.c
++++ b/libs/vkd3d-shader/hlsl_codegen.c
+@@ -10150,7 +10150,7 @@
+  * with x or y, assuming cond = cond_value. */
+ static struct hlsl_ir_node *evaluate_conditionals_recurse(struct hlsl_ctx *ctx,
+         struct hlsl_block *block, const struct hlsl_ir_node *cond, bool cond_value,
+-        struct hlsl_ir_node *instr, const struct vkd3d_shader_location *loc)
++        struct hlsl_ir_node *instr, const struct vkd3d_shader_location *loc, unsigned int *budget, unsigned int depth)
+ {
+     struct hlsl_ir_node *operands[HLSL_MAX_OPERANDS] = {0};
+     struct hlsl_ir_expr *expr;
+@@ -10158,6 +10158,12 @@
+     bool progress = false;
+     unsigned int i;
+ 
++    /* Optional optimization: bound repeated visits to a shared expression DAG.
++     * Leaving a branch unchanged retains its original shader semantics. */
++    if (!*budget || depth > 64)
++        return NULL;
++    --*budget;
++
+     if (instr->type != HLSL_IR_EXPR)
+         return NULL;
+     expr = hlsl_ir_expr(instr);
+@@ -10166,7 +10172,7 @@
+     {
+         struct hlsl_ir_node *x = cond_value ? expr->operands[1].node : expr->operands[2].node;
+ 
+-        res = evaluate_conditionals_recurse(ctx, block, cond, cond_value, x, loc);
++        res = evaluate_conditionals_recurse(ctx, block, cond, cond_value, x, loc, budget, depth + 1);
+         return res ? res : x;
+     }
+ 
+@@ -10175,7 +10181,7 @@
+         if (!expr->operands[i].node)
+             break;
+ 
+-        operands[i] = evaluate_conditionals_recurse(ctx, block, cond, cond_value, expr->operands[i].node, loc);
++        operands[i] = evaluate_conditionals_recurse(ctx, block, cond, cond_value, expr->operands[i].node, loc, budget, depth + 1);
+ 
+         if (operands[i])
+             progress = true;
+@@ -10194,6 +10200,7 @@
+ {
+     struct hlsl_ir_node *c, *x, *y, *res_x, *res_y;
+     struct hlsl_ir_expr *expr, *ec;
++    unsigned int budget = 1024;
+ 
+     if (instr->type != HLSL_IR_EXPR)
+         return NULL;
+@@ -10244,8 +10251,8 @@
+     if (ec && ec->op == HLSL_OP1_LOGIC_NOT)
+         return hlsl_add_conditional(ctx, block, ec->operands[0].node, y, x);
+ 
+-    res_x = evaluate_conditionals_recurse(ctx, block, c, true, x, &instr->loc);
+-    res_y = evaluate_conditionals_recurse(ctx, block, c, false, y, &instr->loc);
++    res_x = evaluate_conditionals_recurse(ctx, block, c, true, x, &instr->loc, &budget, 0);
++    res_y = evaluate_conditionals_recurse(ctx, block, c, false, y, &instr->loc, &budget, 0);
+     if (res_x || res_y)
+         return hlsl_add_conditional(ctx, block, c, res_x ? res_x : x, res_y ? res_y : y);
+ 

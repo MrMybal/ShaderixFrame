@@ -1,3 +1,4 @@
+#include "platform/Entry.h"
 #include "core/Json.h"
 #include "plugins/OfxTransport.h"
 #include <algorithm>
@@ -830,7 +831,7 @@ void run(const wchar_t *binary) {
     FreeLibrary(module);
 }
 } // namespace
-int wmain(int argc, wchar_t **argv) {
+int SF_WMAIN(int argc, wchar_t **argv) {
     if (argc != 3)
         return 2;
     HANDLE file = CreateFileW(argv[1], GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,

@@ -1,3 +1,4 @@
+#include "platform/Entry.h"
 #include "ShaderixFramePlugin.h"
 #include <algorithm>
 #include <atomic>
@@ -7,7 +8,7 @@
 #include <cydaw/plugins/PluginIsolation.h>
 #include <windows.h>
 using namespace cydaw::plugins;
-int wmain(int argc, wchar_t **argv) {
+int SF_WMAIN(int argc, wchar_t **argv) {
     const wchar_t *plugin = nullptr, *ipc = nullptr;
     for (int i = 1; i + 1 < argc; ++i) {
         if (wcscmp(argv[i], L"--realtime-plugin") == 0)

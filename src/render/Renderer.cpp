@@ -8,6 +8,11 @@
 #include <bit>
 #include <d3dcompiler.h>
 #include <functional>
+#ifndef _WIN32
+#include <SDL.h>
+#include "platform/Vulkan.h"
+#include <SDL_vulkan.h>
+#endif
 #include <mutex>
 #include <sstream>
 namespace sf {
@@ -173,6 +178,7 @@ void Renderer::initialize(ID3D11Device *d, ID3D11DeviceContext *c) {
         context = c;
     } else {
         D3D_FEATURE_LEVEL level;
+#ifdef _WIN32
         HRESULT hr = D3D11CreateDevice(nullptr,
                                        GetEnvironmentVariableW(L"SF_FORCE_WARP", nullptr, 0)
                                            ? D3D_DRIVER_TYPE_WARP
@@ -182,6 +188,20 @@ void Renderer::initialize(ID3D11Device *d, ID3D11DeviceContext *c) {
             check(D3D11CreateDevice(nullptr, D3D_DRIVER_TYPE_WARP, nullptr, 0, nullptr, 0, D3D11_SDK_VERSION,
                                     &device, &level, &context),
                   "Direct3D initialization");
+#else
+        static std::once_flag nativeLoader;
+        std::call_once(nativeLoader,[]{
+            platform::configureVulkan();
+            if(!(SDL_WasInit(SDL_INIT_VIDEO)&SDL_INIT_VIDEO)) {
+                if(!std::getenv("DISPLAY")&&!std::getenv("WAYLAND_DISPLAY"))setenv("SDL_VIDEODRIVER","offscreen",0);
+                if(SDL_InitSubSystem(SDL_INIT_VIDEO))throw std::runtime_error(std::string("Native video initialization: ")+SDL_GetError());
+            }
+            // A Vulkan SDL window may already own the loader. Workers reuse it.
+            if(!SDL_Vulkan_GetVkGetInstanceProcAddr()&&SDL_Vulkan_LoadLibrary(nullptr))
+                throw std::runtime_error(std::string("Vulkan rendering requires an X11/Wayland session (use xvfb-run on a server): ")+SDL_GetError());
+        });
+        check(D3D11CreateDevice(nullptr,D3D_DRIVER_TYPE_HARDWARE,nullptr,0,nullptr,0,D3D11_SDK_VERSION,&device,&level,&context), "Vulkan / DXVK Native initialization");
+#endif
     }
     auto v = blob(vertexSource, "vs_5_0");
     check(device->CreateVertexShader(v->GetBufferPointer(), v->GetBufferSize(), nullptr, &vertex),
@@ -474,6 +494,7 @@ ID3D11ShaderResourceView *Renderer::evaluateComposition(LayerComposition &compos
 }
 void Renderer::render(const Project &p, MediaCache &m, double time, unsigned w, unsigned h,
                       bool bypassGrading, Id matteClip, int matteEffect) {
+    if(!device)initialize();
     capturedGradeInput = {};
     auto frame = int64_t(std::floor(time * p.fps + 1e-5)),
          previousFrame = int64_t(std::floor(previousTime * p.fps + 1e-5));
@@ -822,6 +843,23 @@ void Renderer::render(const Project &p, MediaCache &m, double time, unsigned w, 
                                             : 2)}},
           {"exposure", {p.exposure}}},
          time, 0, w, h);
+#ifndef _WIN32
+    // Bound in-flight frames even when no swapchain Present supplies backpressure.
+    auto &fence=submittedFrames[submittedFrame++%submittedFrames.size()];
+    if(fence){
+        context->Flush();
+        auto deadline=GetTickCount64()+30000;
+        while(context->GetData(fence.Get(),nullptr,0,D3D11_ASYNC_GETDATA_DONOTFLUSH)==S_FALSE){
+            if(GetTickCount64()>deadline)throw std::runtime_error("Vulkan renderer did not complete a frame within 30 seconds");
+            Sleep(1);
+        }
+    }else{
+        D3D11_QUERY_DESC query{D3D11_QUERY_EVENT,0};
+        check(device->CreateQuery(&query,&fence),"Vulkan frame completion query");
+    }
+    context->End(fence.Get());
+    context->Flush();
+#endif
 }
 Image Renderer::readback() {
     Image i;

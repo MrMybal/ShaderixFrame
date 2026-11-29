@@ -13,7 +13,9 @@ from pathlib import Path
 exe, cli = (Path(p).resolve() for p in sys.argv[1:3])
 work = exe.parent/'test-output/ui-automation'
 work.mkdir(parents=True, exist_ok=True)
-flags = subprocess.CREATE_NO_WINDOW
+from native_env import isolate
+isolate(work)
+flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 
 class Provider(http.server.BaseHTTPRequestHandler):
     gui_tool_completed = False
@@ -54,6 +56,7 @@ class App:
         self.descriptor = work/('instance-'+uuid.uuid4().hex+'.json')
         environment = os.environ.copy()
         environment['LOCALAPPDATA'] = str(work / ('local-' + uuid.uuid4().hex))
+        if sys.platform != 'win32': environment['XDG_CONFIG_HOME'] = environment['LOCALAPPDATA']
         self.profile_file = Path(environment['LOCALAPPDATA']) / 'ShaderixFrame/Assistant/automation.json'
         environment.pop('OPENAI_API_KEY', None)
         self.process = subprocess.Popen([str(exe), '--hidden', '--warp', '--assistant', '--mcp-http', '--mcp-profile='+profile,

@@ -12,7 +12,7 @@
     </td>
     <td width="300" align="right" valign="top">
       <p><sub>Library license</sub><br><a href="LICENSE"><strong>MIT</strong></a></p>
-      <p><sub>Versions</sub><br><a href="VERSION.md"><strong>Library 1.2.0</strong><br><strong>Demo 1.2.0</strong></a><br><strong>IN DEVELOPMENT</strong></p>
+      <p><sub>Versions</sub><br><a href="VERSION.md"><strong>Library 1.3.0</strong><br><strong>Demo 1.2.0</strong></a><br><strong>IN DEVELOPMENT</strong></p>
       <p><a href="https://github.com/MrMybal/CyUI/releases/download/v1.2.0/CyUI-Demo-1.2.0-windows-x64.zip"><strong>Download the demo</strong></a><br><sub>Windows x64 · portable</sub></p>
     </td>
   </tr>
@@ -24,7 +24,7 @@ A themed, modular UI library on top of **Dear ImGui 1.92+** for developers of
 desktop editors, creative software and technical tools. Build a consistent C++
 or Python interface, starting with Core and selecting the modules your application uses.
 
-> **IN DEVELOPMENT · Library 1.2.0 · Demo 1.2.0**
+> **IN DEVELOPMENT · Library 1.3.0 · Demo 1.2.0**
 >
 > Try the published Windows gallery, then integrate the library into your own
 > application. The current sources include the bilingual CyDoc manual; the
@@ -207,10 +207,12 @@ adding a code editor, audio engine or browser.
 | `CyUI::Diff` | Unified/split comparisons, inline changes and hunk navigation |
 | `CyUI::Inspector` | Typed properties, virtual Array/Set/Map editors, optional/enum/flags, validation and draft edits |
 | `CyUI::Assets` | Folder trees, grids/lists, thumbnails, filtering and drag/drop |
-| `CyUI::Images` | Image navigation, checkerboard, crop and gradient stops |
+| `CyUI::Images` | Image navigation, synchronized A/B comparisons, annotations, crop and gradients |
 | `CyUI::Viewport` | Host-rendered scene surfaces, orbit camera and 2D transform controls |
 | `CyUI::Commands` | Searchable keyboard command palette |
 | `CyUI::Diagnostics` | Bounded logs, filters and diagnostic navigation |
+| `CyUI::Terminal` | Embeddable VT terminal with scrollback, selection and host-owned shell I/O |
+| `CyUI::HexView` | Virtual read-only hex/ASCII view with selection, offset navigation and range highlights |
 | `CyUI::DocumentViews` | Native Markdown/GFM, images, spoilers, tasks, tables and transcripts |
 | `CyUI::DocumentEditor` | Live/source/split/reading editor |
 | `CyUI::DocumentIO` | Markdown/CyMD buffers, HTML clipboard |

@@ -179,7 +179,7 @@ MediaAsset &MediaCache::get(const std::string &source) {
         try {
             auto cached = proxyPath(source);
             if (std::filesystem::is_regular_file(cached))
-                useProxy(source, sx::Narrow(cached.wstring()));
+                useProxy(source, sx::PathText(cached));
         } catch (const std::filesystem::filesystem_error &) {
             // The decoder reports missing/inaccessible sources through the normal result queue.
         }
@@ -225,7 +225,7 @@ std::filesystem::path MediaCache::proxyPath(const std::string &source) const {
     if (!background)
         throw std::runtime_error("A proxy path is required outside interactive preview");
     auto file = sx::Utf8Path(source);
-    auto signature = std::filesystem::weakly_canonical(file).wstring() + L"|" +
+    auto signature = sx::PathWide(std::filesystem::weakly_canonical(file)) + L"|" +
                      std::to_wstring(std::filesystem::file_size(file)) + L"|" +
                      std::to_wstring(std::filesystem::last_write_time(file).time_since_epoch().count());
     uint64_t hash = 14695981039346656037ull;

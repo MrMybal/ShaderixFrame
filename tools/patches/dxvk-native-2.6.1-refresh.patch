@@ -1,0 +1,15 @@
+--- a/src/wsi/sdl2/wsi_monitor_sdl2.cpp
++++ b/src/wsi/sdl2/wsi_monitor_sdl2.cpp
+@@ -94,1 +94,3 @@
+-    pMode->refreshRate    = WsiRational{ uint32_t(mode.refresh_rate) * 1000, 1000 }; 
++    // SDL reports 0 for displays without timing information (including Xvfb).
++    // DXGI's refresh counters require a non-zero period; preserve known rates.
++    pMode->refreshRate    = WsiRational{ (mode.refresh_rate > 0 ? uint32_t(mode.refresh_rate) : 60u) * 1000, 1000 };
+--- a/src/util/log/log.cpp
++++ b/src/util/log/log.cpp
+@@ -170,1 +170,5 @@
++#ifdef _WIN32
+     return LogLevel::Info;
++#else
++    return LogLevel::Warn;
++#endif

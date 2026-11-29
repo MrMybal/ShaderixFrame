@@ -4,13 +4,15 @@ title: Étalonnage colorimétrique
 description: Équilibrez l’image, construisez un rendu et isolez les corrections locales.
 section: Guide utilisateur
 parent: composition
+previous: composition
+next: scopes
 order: 19
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Équilibrez l’image, construisez un rendu et isolez les corrections locales.
 
-## Utilisation {#usage}
+## Construire et comparer une chaîne de corrections {#usage}
 
 ```image
 {"id": "grading-image-1", "src": "assets/color-grading.png", "alt": "Corrections indépendantes avec primaires et commandes de comparaison.", "controls": "minimal"}

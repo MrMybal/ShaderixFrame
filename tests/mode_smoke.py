@@ -11,10 +11,12 @@ from pathlib import Path
 
 exe = Path(sys.argv[1]).resolve()
 work = Path(tempfile.mkdtemp(prefix='shaderixframe-modes-'))
+from native_env import isolate
+isolate(work)
 report = work / 'modes.json'
 for launch in (1, 2):
     run = subprocess.run([str(exe), '--hidden', '--warp', f'--mode-smoke={report}'], cwd=exe.parent,
-                         timeout=60, creationflags=subprocess.CREATE_NO_WINDOW)
+                         timeout=60, creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0)
     data = json.loads(report.read_text('utf-8'))
     visits = [v for v in data['visits'] if 'mode' in v]
     assert run.returncode == 0 and data['ok'], data

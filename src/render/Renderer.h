@@ -18,6 +18,10 @@ class Renderer {
     };
     Com<ID3D11Device> device;
     Com<ID3D11DeviceContext> context;
+#ifndef _WIN32
+    std::array<Com<ID3D11Query>,3> submittedFrames;
+    unsigned submittedFrame=0;
+#endif
     Com<ID3D11VertexShader> vertex;
     Com<ID3D11Buffer> constants, parameters, maskConstants;
     Com<ID3D11SamplerState> sampler;

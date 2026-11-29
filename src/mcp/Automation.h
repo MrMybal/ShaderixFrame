@@ -15,7 +15,7 @@ struct AutomationOptions {
     int retentionSeconds = 600, cacheSeconds = 30;
     std::filesystem::path privateDirectory;
     cymcp::Json remoteServers = cymcp::Json::array();
-    static AutomationOptions load(const std::filesystem::path & = {});
+    static AutomationOptions load(const std::filesystem::path & = {}, const std::filesystem::path &defaultDirectory = {});
     static cymcp::LocalAccessProfile parseProfile(const std::string &);
     static const char *profileName(cymcp::LocalAccessProfile);
     void saveProfile(cymcp::LocalAccessProfile) const;

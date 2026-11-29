@@ -23,8 +23,8 @@
 #include "cyui/Widgets.h"
 #include "cyui/Gallery.h"
 
-#define CYUI_VERSION "1.2.0"
-#define CYUI_VERSION_NUM 10200
+#define CYUI_VERSION "1.3.0"
+#define CYUI_VERSION_NUM 10300
 
 #if defined(CYUI_HAS_HIERARCHY)
 #include "cyui/modules/Hierarchy.h"
@@ -81,6 +81,12 @@
 #endif
 #if defined(CYUI_HAS_DIAGNOSTICS)
 #include "cyui/modules/Diagnostics.h"
+#endif
+#if defined(CYUI_HAS_TERMINAL)
+#include "cyui/modules/Terminal.h"
+#endif
+#if defined(CYUI_HAS_HEXVIEW)
+#include "cyui/modules/HexView.h"
 #endif
 #if defined(CYUI_HAS_DOCUMENTVIEWS)
 #include "cyui/modules/DocumentViews.h"

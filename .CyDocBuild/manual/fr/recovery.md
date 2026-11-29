@@ -4,13 +4,15 @@ title: Enregistrement, historique et récupération
 description: Récupérez votre travail et distinguez édition, lecture et navigation.
 section: Guide utilisateur
 parent: projects
+previous: export
+next: examples
 order: 32
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Récupérez votre travail et distinguez édition, lecture et navigation.
 
-## Utilisation {#usage}
+## Restaurer un montage en préservant le projet actuel {#usage}
 
 Ctrl+Z/Ctrl+Y annulent et rétablissent les modifications. History liste les étapes nommées. Les éditeurs de clips possèdent leur historique jusqu’à application au parent. Sélection, déplacement de tête, zoom et lecture du manuel ne modifient pas le projet.
 

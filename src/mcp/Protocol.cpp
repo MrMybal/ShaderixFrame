@@ -9,7 +9,7 @@
 namespace sf {
 // Versions: "<project> versions/<project> AAAA-MM-JJ HHMMSS.sframe", the newest ten kept.
 static std::filesystem::path versionFolder(const std::filesystem::path &project) {
-    return project.parent_path() / (project.stem().wstring() + L" versions");
+    return project.parent_path() / sx::Utf8Path(sx::PathText(project.stem()) + " versions");
 }
 std::vector<std::pair<std::string, std::filesystem::path>> projectVersions(const std::string &projectPath) {
     std::vector<std::pair<std::string, std::filesystem::path>> versions;
@@ -20,7 +20,7 @@ std::vector<std::pair<std::string, std::filesystem::path>> projectVersions(const
     for (std::filesystem::directory_iterator it(folder, missing), end; !missing && it != end; it.increment(missing))
         if (it->path().extension() == L".sframe") {
             // The date is the end of the name: AAAA-MM-JJ HHMMSS.
-            auto stem = sx::Narrow(it->path().stem().wstring());
+            auto stem = sx::PathText(it->path().stem());
             versions.push_back({stem.size() >= 17 ? stem.substr(stem.size() - 17) : stem, it->path()});
         }
     std::sort(versions.begin(), versions.end(), [](auto &a, auto &b) { return a.first > b.first; });
@@ -38,7 +38,7 @@ static void keepVersion(const std::string &path) {
     wchar_t stamp[32];
     swprintf(stamp, 32, L" %04d-%02d-%02d %02d%02d%02d", now.wYear, now.wMonth, now.wDay, now.wHour, now.wMinute,
              now.wSecond);
-    std::filesystem::copy_file(project, folder / (project.stem().wstring() + stamp + L".sframe"),
+    std::filesystem::copy_file(project, folder / sx::Utf8Path(sx::PathText(project.stem()) + sx::Narrow(stamp) + ".sframe"),
                                std::filesystem::copy_options::overwrite_existing, missing);
     auto versions = projectVersions(path);
     for (size_t i = 10; i < versions.size(); ++i)
@@ -906,7 +906,7 @@ Json Protocol::execute(const std::string &name, const Json &a) {
         if (asset.loading || !asset.video || asset.image || asset.duration <= 0)
             throw std::runtime_error("A loaded video is required to create a proxy");
         if (path.empty())
-            path = sx::Narrow(s.media.proxyPath(medium).wstring());
+            path = sx::PathText(s.media.proxyPath(medium));
         Project proxy;
         proxy.name = "Proxy · " + label;
         proxy.duration = asset.duration;
@@ -1289,7 +1289,7 @@ Json Protocol::execute(const std::string &name, const Json &a) {
             if (s.dirty)
                 s.recovery.preserve(p, s.projectPath, s.time);
             p = std::move(opened);
-            s.projectPath = sx::Narrow(std::filesystem::absolute(sx::Utf8Path(a["path"].S())).wstring());
+            s.projectPath = sx::PathText(std::filesystem::absolute(sx::Utf8Path(a["path"].S())));
             s.time = 0;
             s.playing = false;
             s.selectClip(0);
@@ -1307,14 +1307,14 @@ Json Protocol::execute(const std::string &name, const Json &a) {
             if (a["versions"].B(true))
                 keepVersion(path);
             p.save(path);
-            s.projectPath = sx::Narrow(std::filesystem::absolute(sx::Utf8Path(path)).wstring());
+            s.projectPath = sx::PathText(std::filesystem::absolute(sx::Utf8Path(path)));
             s.dirty = false;
             s.recovery.clear();
         } else if (name == "list_versions") {
             result["versions"] = Json::Array();
             for (auto &[saved, path] : projectVersions(s.projectPath)) {
                 Json item = Json::Object();
-                item["path"] = sx::Narrow(path.wstring());
+                item["path"] = sx::PathText(path);
                 item["saved"] = saved;
                 result["versions"].Push(item);
             }
@@ -1446,7 +1446,7 @@ Json Protocol::execute(const std::string &name, const Json &a) {
             changed = true;
         } else if (name == "edit_source") {
             Project::SourceEdit edit;
-            edit.path = sx::Narrow(std::filesystem::absolute(sx::Utf8Path(a["path"].S())).wstring());
+            edit.path = sx::PathText(std::filesystem::absolute(sx::Utf8Path(a["path"].S())));
             auto &asset = s.media.get(edit.path);
             double length = asset.image ? 6 : asset.duration;
             if (length <= 0)
@@ -1514,7 +1514,7 @@ Json Protocol::execute(const std::string &name, const Json &a) {
             if (p.markers.empty())
                 throw std::runtime_error("No markers");
             auto base = sx::Utf8Path(a["path"].S());
-            auto extension = base.extension().wstring();
+            auto extension = sx::PathWide(base.extension());
             bool exr = _wcsicmp(extension.c_str(), L".exr") == 0;
             if (!exr && _wcsicmp(extension.c_str(), L".png") != 0)
                 extension = L".png";
@@ -1522,7 +1522,7 @@ Json Protocol::execute(const std::string &name, const Json &a) {
             int index = 0;
             for (auto &marker : p.markers) {
                 // File names keep the marker name, without the characters Windows refuses.
-                auto label = sx::Utf8Path(marker.name).wstring();
+                auto label = sx::Widen(marker.name);
                 for (auto &c : label)
                     if (c < 32 || wcschr(L"<>:\"/\\|?*", c))
                         c = L'_';
@@ -1530,9 +1530,9 @@ Json Protocol::execute(const std::string &name, const Json &a) {
                     label.resize(60);
                 wchar_t number[16];
                 swprintf(number, 16, L"_%02d_", ++index);
-                auto file = base.parent_path() / (base.stem().wstring() + number + label + extension);
+                auto file = base.parent_path() / sx::Utf8Path(sx::PathText(base.stem()) + sx::Narrow(number + label + extension));
                 s.renderer.render(p, s.media, std::min(marker.time, p.duration), p.width, p.height);
-                auto path = sx::Narrow(file.wstring());
+                auto path = sx::PathText(file);
                 if (exr)
                     writeExr(s.renderer.readbackFloat(), path);
                 else
@@ -1555,7 +1555,7 @@ Json Protocol::execute(const std::string &name, const Json &a) {
                  end;
                  !walk && it != end && seen < 100000; it.increment(walk), ++seen)
                 if (it->is_regular_file(walk))
-                    for (auto key : {it->path().filename().wstring(), it->path().stem().wstring()}) {
+                    for (auto key : {sx::PathWide(it->path().filename()), sx::PathWide(it->path().stem())}) {
                         CharLowerBuffW(key.data(), DWORD(key.size()));
                         byName.try_emplace(key, it->path());
                     }
@@ -1576,17 +1576,17 @@ Json Protocol::execute(const std::string &name, const Json &a) {
                 if (!event.sourceFile.empty() && std::filesystem::exists(sx::Utf8Path(event.sourceFile), missing))
                     source = event.sourceFile;
                 else {
-                    auto key = sx::Utf8Path(event.clipName.empty() ? event.reel : event.clipName).filename().wstring();
+                    auto key = sx::PathWide(sx::Utf8Path(event.clipName.empty() ? event.reel : event.clipName).filename());
                     CharLowerBuffW(key.data(), DWORD(key.size()));
                     if (auto found = byName.find(key); found != byName.end())
-                        source = sx::Narrow(found->second.wstring());
+                        source = sx::PathText(found->second);
                     else {
                         // Kept offline under its best known path: « Relier les médias » finds it later.
                         source = !event.sourceFile.empty() ? event.sourceFile
-                                                           : sx::Narrow((folder / sx::Utf8Path(event.clipName.empty()
+                                                           : sx::PathText((folder / sx::Utf8Path(event.clipName.empty()
                                                                                                     ? event.reel
                                                                                                     : event.clipName))
-                                                                            .wstring());
+                                                                            );
                         ++offline;
                     }
                 }
@@ -1782,7 +1782,7 @@ Json Protocol::execute(const std::string &name, const Json &a) {
             }
         } else if (name == "add_external_audio") {
             auto kind = a["kind"].S();
-            auto path = sx::Narrow(std::filesystem::absolute(sx::Utf8Path(a["path"].S())).wstring());
+            auto path = sx::PathText(std::filesystem::absolute(sx::Utf8Path(a["path"].S())));
             IsolatedAudio plugin(kind, path);
             Effect item;
             item.id = kind;
@@ -1821,7 +1821,7 @@ Json Protocol::execute(const std::string &name, const Json &a) {
                 Json preset = Json::Object();
                 preset["format"] = "shaderixframe.vst3-preset";
                 preset["schema"] = 1;
-                preset["plugin"] = sx::Narrow(sx::Utf8Path(pluginEffect(p, a).code).filename().wstring());
+                preset["plugin"] = sx::PathText(sx::Utf8Path(pluginEffect(p, a).code).filename());
                 preset["state"] = state;
                 AtomicFile output(a["path"].S());
                 {
@@ -1841,7 +1841,7 @@ Json Protocol::execute(const std::string &name, const Json &a) {
                 if (!sx::ReadTextFile(a["path"].S(), text) || !Json::Parse(text, preset) ||
                     preset["format"].S() != "shaderixframe.vst3-preset" || preset["schema"].I() != 1 ||
                     preset["plugin"].S() !=
-                        sx::Narrow(sx::Utf8Path(pluginEffect(p, a).code).filename().wstring()))
+                        sx::PathText(sx::Utf8Path(pluginEffect(p, a).code).filename()))
                     throw std::runtime_error("Preset is incompatible with this VST3");
                 state = preset["state"].S();
             }
@@ -1970,7 +1970,7 @@ Json Protocol::execute(const std::string &name, const Json &a) {
                 throw std::runtime_error("Choose audio clips");
             changed = true;
         } else if (name == "replace_source") {
-            auto path = sx::Narrow(std::filesystem::absolute(sx::Utf8Path(a["path"].S())).wstring());
+            auto path = sx::PathText(std::filesystem::absolute(sx::Utf8Path(a["path"].S())));
             auto &asset = s.media.get(path);
             if (asset.loading)
                 throw std::runtime_error("Media is loading");
@@ -2140,7 +2140,7 @@ Json Protocol::execute(const std::string &name, const Json &a) {
             std::string text;
             if (!sx::ReadTextFile(a["path"].S(), text))
                 throw std::runtime_error("Unable to read the subtitle file");
-            auto name = sx::Narrow(sx::Utf8Path(a["path"].S()).stem().wstring());
+            auto name = sx::PathText(sx::Utf8Path(a["path"].S()).stem());
             Id track = p.importSubtitles(parseSrt(text), name.empty() ? "Subtitles" : name);
             result["track"] = track;
             result["clips"] = int(p.findTrack(track)->clips.size());
@@ -2279,7 +2279,7 @@ Json Protocol::execute(const std::string &name, const Json &a) {
                     break;
                 if (!it->is_regular_file(walk))
                     continue;
-                auto key = it->path().filename().wstring();
+                auto key = sx::PathWide(it->path().filename());
                 CharLowerBuffW(key.data(), DWORD(key.size()));
                 found.try_emplace(key, it->path());
             }
@@ -2289,10 +2289,10 @@ Json Protocol::execute(const std::string &name, const Json &a) {
                 std::error_code missing;
                 if (std::filesystem::exists(sx::Utf8Path(path), missing))
                     continue;
-                auto key = sx::Utf8Path(path).filename().wstring();
+                auto key = sx::PathWide(sx::Utf8Path(path).filename());
                 CharLowerBuffW(key.data(), DWORD(key.size()));
                 if (auto it = found.find(key); it != found.end())
-                    moves[path] = sx::Narrow(it->second.wstring());
+                    moves[path] = sx::PathText(it->second);
                 else
                     result["missing"].Push(path);
             }
@@ -2315,16 +2315,16 @@ Json Protocol::execute(const std::string &name, const Json &a) {
                     continue;
                 // Two media of the same name from different folders get a number.
                 auto target = folder / from.filename();
-                for (int n = 2; taken.contains(target.wstring()) ||
+                for (int n = 2; taken.contains(sx::PathWide(target)) ||
                                 (std::filesystem::exists(target, missing) &&
                                  std::filesystem::file_size(target, missing) != std::filesystem::file_size(from, missing));
                      ++n)
-                    target = folder / (from.stem().wstring() + L" (" + std::to_wstring(n) + L")" + from.extension().wstring());
-                taken.insert(target.wstring());
+                    target = folder / sx::Utf8Path(sx::PathText(from.stem()) + " (" + std::to_string(n) + ")" + sx::PathText(from.extension()));
+                taken.insert(sx::PathWide(target));
                 if (!std::filesystem::exists(target, missing))
                     std::filesystem::copy_file(from, target);
                 bytes += double(std::filesystem::file_size(target, missing));
-                moves[path] = sx::Narrow(target.wstring());
+                moves[path] = sx::PathText(target);
             }
             result["copied"] = int(moves.size());
             result["bytes"] = bytes;
@@ -2920,7 +2920,7 @@ Json Protocol::execute(const std::string &name, const Json &a) {
                 c.mask.inverted = a["inverted"].B();
             changed = true;
         } else if (name == "import_media") {
-            auto path = sx::Narrow(std::filesystem::absolute(sx::Utf8Path(a["path"].S())).wstring());
+            auto path = sx::PathText(std::filesystem::absolute(sx::Utf8Path(a["path"].S())));
             auto &asset = s.media.get(path);
             double start = a["start"].Num(s.time);
             double duration = asset.image ? 6 : asset.duration;
@@ -2931,7 +2931,7 @@ Json Protocol::execute(const std::string &name, const Json &a) {
                 auto &t = p.addTrack(k);
                 Clip c;
                 c.id = p.allocate();
-                c.name = sx::Narrow(sx::Utf8Path(path).filename().wstring());
+                c.name = sx::PathText(sx::Utf8Path(path).filename());
                 c.source = path;
                 c.start = start;
                 c.duration = duration;
@@ -2962,7 +2962,7 @@ Json Protocol::execute(const std::string &name, const Json &a) {
                 }
                 std::error_code missing;
                 if (!proxyFile.empty() && !std::filesystem::exists(proxyFile, missing))
-                    result["proxy_job"] = startProxy(path, sx::Narrow(sx::Utf8Path(path).filename().wstring()), {});
+                    result["proxy_job"] = startProxy(path, sx::PathText(sx::Utf8Path(path).filename()), {});
             }
             changed = true;
         } else if (name == "remove_unused_media") {
@@ -3362,7 +3362,7 @@ Json Protocol::execute(const std::string &name, const Json &a) {
             std::filesystem::create_directories(folder);
             result["jobs"] = Json::Array();
             for (size_t i = 0; i < spans.size(); ++i) {
-                auto label = sx::Utf8Path(spans[i].name).wstring();
+                auto label = sx::Widen(spans[i].name);
                 for (auto &c : label)
                     if (c < 32 || wcschr(L"<>:\"/\\|?*", c))
                         c = L'_';
@@ -3372,7 +3372,7 @@ Json Protocol::execute(const std::string &name, const Json &a) {
                 swprintf(number, 8, L"%02d ", int(i + 1));
                 auto file = folder / (number + label + (kind == "video" ? L".mp4" : L".wav"));
                 auto id = s.exports.start(p, s.renderer.library, kind == "video" ? ExportKind::Video : ExportKind::Audio,
-                                          sx::Narrow(file.wstring()), "project", {spans[i].begin, spans[i].end});
+                                          sx::PathText(file), "project", {spans[i].begin, spans[i].end});
                 result["jobs"].Push(id);
             }
         } else if (name == "export_status") {

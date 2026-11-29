@@ -4,13 +4,15 @@ title: Scopes and image evaluation
 description: Use measurements alongside the preview, with the correct interpretation.
 section: User guide
 parent: grading
+previous: grading
+next: luts
 order: 20
-revision: 3
+revision: 4
 ---
 
 Use measurements alongside the preview, with the correct interpretation.
 
-## Using this feature {#usage}
+## Read measurements alongside the preview {#usage}
 
 ```image
 {"id": "scopes-image-1", "src": "assets/video-scopes.png", "alt": "Luma waveform and below/above-range counts for a graded composition.", "controls": "minimal"}

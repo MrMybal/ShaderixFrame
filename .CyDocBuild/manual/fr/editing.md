@@ -4,13 +4,15 @@ title: Sélection, coupes et vitesse
 description: Montez précisément les clips liés en conservant leur synchronisation.
 section: Guide utilisateur
 parent: timeline
+previous: timeline
+next: transitions
 order: 7
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Montez précisément les clips liés en conservant leur synchronisation.
 
-## Utilisation {#usage}
+## Sélectionner, rogner et retimer les clips liés {#usage}
 
 | Outil | Touche | Geste |
 | --- | --- | --- |

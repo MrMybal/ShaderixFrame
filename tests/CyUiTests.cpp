@@ -1,13 +1,18 @@
 #include "ui/CodeFields.h"
 #include "ui/ParameterCurve.h"
 #include "ui/UiPreferences.h"
+#include <cyui/CyUI.h>
 #include <cyui/modules/Nodes.h>
 #include <cyui/modules/Inspector.h>
 #include <imgui_internal.h>
 #include <iostream>
 #include <stdexcept>
+#include <string_view>
+static_assert(std::string_view(CYUI_VERSION)=="1.3.0", "ShaderixFrame requires the pinned CyUI 1.3.0 headers");
+static_assert(CYUI_VERSION_NUM==10300, "Unexpected CyUI numeric version");
 static void require(bool ok,const char* why){if(!ok)throw std::runtime_error(why);std::cout<<why<<"\n";}
 int main(){
+    std::cout<<"CyUI "<<CYUI_VERSION<<" ("<<CYUI_VERSION_NUM<<")\n";
     auto* first=ImGui::CreateContext();
     try {
         auto& io=ImGui::GetIO();io.IniFilename=nullptr;io.DisplaySize={800,600};io.DeltaTime=1.f/60;

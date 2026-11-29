@@ -4,13 +4,15 @@ title: Glossary and processing scopes
 description: Keep the different timelines, graphs and processing targets distinct.
 section: User guide
 parent: welcome
+previous: welcome#start
+next:
 order: 37
-revision: 3
+revision: 4
 ---
 
 Keep the different timelines, graphs and processing targets distinct.
 
-## Using this feature {#usage}
+## Identify the signal and processing scope {#usage}
 
 | Term | Meaning |
 | --- | --- |

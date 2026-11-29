@@ -1,3 +1,4 @@
+#include "platform/Executables.h"
 #include "plugins/IsolatedAudio.h"
 #include "core/Binary.h"
 #include "media/Media.h"
@@ -35,7 +36,7 @@ IsolatedAudio::IsolatedAudio(const std::string &kind, const std::string &path) :
         GetTempPathW(MAX_PATH, temporary);
         if (!GetTempFileNameW(temporary, L"sfp", 0, name))
             throw std::runtime_error("Transport plugin indisponible");
-        ipc = name;
+        ipc = sx::Utf8Path(sx::Narrow(name));
         file = CreateFileW(ipc.c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
                            nullptr, OPEN_EXISTING, 0, nullptr);
         if (file == INVALID_HANDLE_VALUE)
@@ -54,15 +55,15 @@ IsolatedAudio::IsolatedAudio(const std::string &kind, const std::string &path) :
         std::atomic_ref(shared->state).store(uint32_t(SharedPluginState::loading), std::memory_order_release);
         wchar_t executable[32768];
         GetModuleFileNameW(nullptr, executable, 32768);
-        auto helper = std::filesystem::path(executable).parent_path() /
-                      (kind == "native" ? L"ShaderixFramePluginWorker.exe" : L"CyDAWPluginWorker.exe");
+        auto helper = sx::Utf8Path(sx::Narrow(executable)).parent_path() /
+                      (kind == "native" ? SF_NATIVE_WORKER : SF_VST3_WORKER);
         auto quote = [](const std::wstring &value) {
             if (value.find(L'"') != std::wstring::npos)
                 throw std::runtime_error("Chemin plugin invalide");
             return L"\"" + value + L"\"";
         };
-        std::wstring command = quote(helper.wstring()) + L" --realtime-plugin " + quote(sx::Widen(path)) +
-                               L" --shared-file " + quote(ipc.wstring()) +
+        std::wstring command = quote(sx::PathWide(helper)) + L" --realtime-plugin " + quote(sx::Widen(path)) +
+                               L" --shared-file " + quote(sx::PathWide(ipc)) +
                                L" --sample-rate 48000 --block-size 2048 --channels 2";
         STARTUPINFOW startup{};
         startup.cb = sizeof(startup);

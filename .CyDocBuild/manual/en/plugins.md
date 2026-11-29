@@ -4,20 +4,22 @@ title: Native, VST3, OFX and shader plugins
 description: Install compatible effects and understand the supported host contracts.
 section: User guide
 parent: library
+previous: library
+next: devices
 order: 27
-revision: 3
+revision: 5
 ---
 
 Install compatible effects and understand the supported host contracts.
 
-## Using this feature {#usage}
+## Choose a compatible effect format {#usage}
 
 Plugins & MCP exposes catalogue and integration controls. Shader plugins declare plugin.json with relative HLSL/graph assets under the plugin folder. Reloading the catalogue discovers changes; applied shader sources remain embedded in projects. Keep SDK and manifest ABI versions aligned when updating shared components.
 
 | Format | Host path and limits |
 | --- | --- |
-| Native audio | Windows x64 DLL; ShaderixFramePlugin.h ABI v1; isolated native worker; up to 64 parameters |
-| VST3 audio | Windows x64 effects through CyDAWPluginWorker.exe; up to 512 controls; GUI, opaque state and .sfvstpreset |
+| Native audio | Native x64 DLL on Windows or .so on Linux; ShaderixFramePlugin.h ABI v1; isolated native worker; up to 64 parameters |
+| VST3 audio | Native x64 effects through the platform’s CyDAWPluginWorker; up to 512 controls; GUI, opaque state and .sfvstpreset |
 | OFX image | Supported x64 RGBA float filters in an isolated OFX worker; HDR and alpha preserved |
 | HLSL / graph | Manifest-driven shader effects, generators and transitions; copied into project on use |
 
@@ -26,7 +28,7 @@ Plugins & MCP exposes catalogue and integration controls. Shader plugins declare
 ```
 
 ```callout
-{"type": "note", "title": "Note", "body": "VST3 requires the separately supplied CyDAW worker. OFX support is a defined filter subset, not universal OFX compatibility. The source package includes SDK headers and licensing information; plugin licences remain their authors’ responsibility."}
+{"type": "note", "title": "Note", "body": "VST3 uses the bundled platform-specific CyDAW worker. Windows plugins cannot run in the native Linux worker. OFX support is a defined filter subset, not universal OFX compatibility. The source package includes SDK headers and licensing information; plugin licences remain their authors’ responsibility."}
 ```
 
 ## Shader plugin manifest {#shader-plugin-manifest}

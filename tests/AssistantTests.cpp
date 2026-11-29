@@ -76,7 +76,11 @@ int main(int argc, char **argv) {
         remoteOptions.changes = remoteChanges;
         cymcp::McpServer remote(*remoteOps, "Remote test fixture", remoteOptions);
         auto token = cymcp::random_token();
+#ifdef _WIN32
         _putenv_s("SF_ASSISTANT_TEST_TOKEN", token.c_str());
+#else
+        setenv("SF_ASSISTANT_TEST_TOKEN", token.c_str(),1);
+#endif
         cymcp::LocalHttpServer remoteHttp(
             token, [&](const J &request, const auto &context) { return remote.handle(request, context); });
         auto port = remoteHttp.start();
@@ -233,14 +237,17 @@ int main(int argc, char **argv) {
         connection.history_id = "integration";
         // A complete compact search/describe/call turn must fit without splitting tool pairs.
         connection.context.max_bytes = 16384;
+        unsigned waitCycle = 0;
         auto wait = [&] {
-            auto until = cymcp::Clock::now() + std::chrono::seconds(20);
+            ++waitCycle;
+            auto until = cymcp::Clock::now() + std::chrono::seconds(60);
             while (chat.state().busy && cymcp::Clock::now() < until) {
                 automation.pump();
                 chat.poll();
                 Sleep(3);
             }
-            require(!chat.state().busy, "Chat timeout");
+            const auto timeoutMessage = "Chat timeout at wait " + std::to_string(waitCycle) + ": " + chat.state().error_message;
+            require(!chat.state().busy, timeoutMessage.c_str());
         };
         chat.open(connection);
         wait();

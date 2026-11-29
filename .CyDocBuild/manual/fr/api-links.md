@@ -3,9 +3,10 @@ id: api-links
 title: Référence MCP et SDK
 description: Automatisez le montage ou créez des effets avec les interfaces publiques.
 section: Référence développeur
-parent: welcome
+previous: mcp
+next:
 order: 100
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Choisissez [MCP](doc:mcp) pour automatiser l’éditeur, [le SDK natif](doc:reference-sdk) pour créer des effets audio stéréo ou [HLSL](doc:reference-hlsl) pour traiter l’image. Chaque interface possède ses types de données et son contexte d’exécution.

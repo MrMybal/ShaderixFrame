@@ -4,13 +4,15 @@ title: Scopes et évaluation de l’image
 description: Utilisez les mesures avec l’aperçu en les interprétant correctement.
 section: Guide utilisateur
 parent: grading
+previous: grading
+next: luts
 order: 20
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Utilisez les mesures avec l’aperçu en les interprétant correctement.
 
-## Utilisation {#usage}
+## Lire les mesures avec l’aperçu {#usage}
 
 ```image
 {"id": "scopes-image-1", "src": "assets/video-scopes.png", "alt": "Forme d’onde luminance et compte des valeurs hors plage sur la composition étalonnée.", "controls": "minimal"}

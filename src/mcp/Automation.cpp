@@ -48,10 +48,18 @@ void AutomationOptions::saveProfile(cymcp::LocalAccessProfile profile) const {
         throw;
     }
 }
-AutomationOptions AutomationOptions::load(const std::filesystem::path &file) {
+AutomationOptions AutomationOptions::load(const std::filesystem::path &file, const std::filesystem::path &defaultDirectory) {
     AutomationOptions result;
     wchar_t local[32768]{};
-    if (GetEnvironmentVariableW(L"LOCALAPPDATA", local, 32768))
+    if (!defaultDirectory.empty())
+        result.privateDirectory = defaultDirectory;
+#ifndef _WIN32
+    else if (const char *config = std::getenv("XDG_CONFIG_HOME"); config && *config)
+        result.privateDirectory = sx::Utf8Path(config) / "ShaderixFrame/Assistant";
+    else if (const char *home = std::getenv("HOME"); home && *home)
+        result.privateDirectory = sx::Utf8Path(home) / ".config/ShaderixFrame/Assistant";
+#endif
+    else if (GetEnvironmentVariableW(L"LOCALAPPDATA", local, 32768))
         result.privateDirectory = std::filesystem::path(local) / L"ShaderixFrame" / L"Assistant";
     else
         result.privateDirectory = std::filesystem::temp_directory_path() / L"ShaderixFrame-Assistant";
@@ -467,8 +475,20 @@ int Automation::startHttp(int port, const std::filesystem::path &file) {
             return request.contains("jsonrpc") ? impl->server->handle(request, context)
                                                : cymcp::dispatch_app(*impl->operations, request, context);
         };
-    auto http = access.require_token ? std::make_unique<cymcp::LocalHttpServer>(token, handler)
-                                    : std::make_unique<cymcp::LocalHttpServer>(cymcp::LocalHttpServer::UnauthenticatedLoopback{}, handler);
+    cymcp::LocalMcpEndpoint mcp;
+    mcp.name = "ShaderixFrame";
+    // Match the version returned by McpServer's serverInfo.
+    mcp.version = cymcp::version;
+    mcp.requires_token = [required = access.require_token] { return required; };
+    mcp.handler = [this](const J &request, const cymcp::CallContext &context) {
+        return impl->server->handle(request, context);
+    };
+    auto http = access.require_token
+                    ? std::make_unique<cymcp::LocalHttpServer>(token, handler, 4,
+                                                              cymcp::provider_message_limit, mcp)
+                    : std::make_unique<cymcp::LocalHttpServer>(
+                          cymcp::LocalHttpServer::UnauthenticatedLoopback{}, handler, 4,
+                          cymcp::provider_message_limit, mcp);
     auto actual = http->start(port);
     auto path = file.empty() ? impl->options.privateDirectory /
                                    ("instance-" + std::to_string(GetCurrentProcessId()) + ".json")

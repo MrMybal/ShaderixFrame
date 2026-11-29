@@ -159,7 +159,7 @@ void Editor::effectsBrowser() {
             if (!path.empty()) {
                 Json grade = Json::Object();
                 grade["clip"] = s.selected;
-                grade["name"] = sx::Narrow(sx::Utf8Path(path).stem().wstring());
+                grade["name"] = sx::PathText(sx::Utf8Path(path).stem());
                 if (action("add_grade", grade)) {
                     Json lut = Json::Object();
                     lut["clip"] = s.selected;

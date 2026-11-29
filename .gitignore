@@ -21,6 +21,7 @@ workspace.ini
 /AGENTS.md
 /CLAUDE.md
 /docs/VALIDATION_*.md
+/docs/LINUX_VALIDATION.fr.md
 /vendor/cydaw2/docs/V2_INTERFACE.md
 /vendor/cydaw2/build/
 *.exe

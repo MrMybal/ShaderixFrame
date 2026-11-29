@@ -4,13 +4,15 @@ title: Audio editing and cleanup
 description: Trim sound, maintain sync and prepare dialogue or music.
 section: User guide
 parent: welcome
+previous: welcome#start
+next: mixer
 order: 23
-revision: 3
+revision: 4
 ---
 
 Trim sound, maintain sync and prepare dialogue or music.
 
-## Using this feature {#usage}
+## Trim and clean up sound {#usage}
 
 Audio clips live on timeline tracks and can be linked to their picture. Drag fade handles to avoid abrupt boundaries. Drag the clip gain line from -60 to +12 dB; double-click resets to 0 dB. Zoom waveform detail to find transients and quiet boundaries. Clip gain and pan are applied before the track device chain.
 

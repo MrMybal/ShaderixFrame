@@ -19,7 +19,7 @@ for(const locale of ['en','fr']) for(const [key,value] of Object.entries(copy[lo
   if(typeof value!=='string'||!value.trim()||/\b(?:TODO|PLACEHOLDER|LOREM IPSUM)\b/i.test(value)) throw new Error(`Incomplete ${locale}: ${key}`);
 }
 const cmake=await readFile(resolve(root,'CMakeLists.txt'),'utf8');
-const version=cmake.match(/project\(ShaderixFrame VERSION ([\d.]+)/)?.[1]+'-'+cmake.match(/set\(SF_VERSION_SUFFIX "([^"]+)"\)/)?.[1];
+const version=cmake.match(/project\(ShaderixFrame VERSION ([\d.]+)/)?.[1]+'-'+cmake.match(/set\(SF_VERSION_SUFFIX "([^"]+)"/)?.[1];
 if(version!==product.version) throw new Error('Showcase release does not match the application version');
 for(const destination of Object.values(product.destinations)) if(new URL(destination).protocol!=='https:') throw new Error('External destinations must use HTTPS');
 let manifest;

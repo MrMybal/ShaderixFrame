@@ -11,7 +11,7 @@ void save() {
     if(preferencesFile.empty())return;
     sx::Json data=sx::Json::Object();data["theme"]=cyui::currentThemeKey();
     data["density"]=cyui::density()==cyui::Density::compact?"compact":"comfortable";data["locale"]=cyui::locale();
-    try {AtomicFile file(sx::Narrow(preferencesFile.wstring()));{std::ofstream stream(file.path(),std::ios::binary);stream<<data.Dump(2);if(!stream)return;}file.commit();}
+    try {AtomicFile file(sx::PathText(preferencesFile));{std::ofstream stream(file.path(),std::ios::binary);stream<<data.Dump(2);if(!stream)return;}file.commit();}
     catch(const std::exception& e){cyui::notify(e.what(),cyui::Tone::warning);}
 }
 }
@@ -19,7 +19,7 @@ void initializeUiPreferences(const std::filesystem::path& file,float dpi) {
     preferencesFile=file;registerUiTranslations();
     cyui::Config config;config.squareWindows=true;config.dpiScale=dpi;
     std::string theme="mid-grey",locale="en",density="compact",text;
-    if(!file.empty()&&sx::ReadTextFile(sx::Narrow(file.wstring()),text)) {
+    if(!file.empty()&&sx::ReadTextFile(sx::PathText(file),text)) {
         sx::Json data;if(sx::Json::Parse(text,data)) {theme=data["theme"].S("mid-grey");locale=data["locale"].S("en");density=data["density"].S("compact");}
     }
     config.themeKey=theme.c_str();config.density=density=="comfortable"?cyui::Density::comfortable:cyui::Density::compact;

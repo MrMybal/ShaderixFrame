@@ -4,13 +4,15 @@ title: Color spaces and high precision
 description: Distinguish processing precision from source and delivery bit depth.
 section: User guide
 parent: grading
+previous: luts
+next: export
 order: 22
-revision: 3
+revision: 4
 ---
 
 Distinguish processing precision from source and delivery bit depth.
 
-## Using this feature {#usage}
+## Choose source, working and delivery precision {#usage}
 
 Compositing, ordinary effects and containers use RGBA16F intermediate surfaces: four half-float channels preserve values beyond the display range during processing. Working spaces include sRGB, linear Rec.709 and linear Rec.2020. Choose the sequence working setup consistently; decoding a source and displaying the result are separate operations.
 

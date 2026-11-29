@@ -4,13 +4,15 @@ title: Éditeur de clips imbriqués
 description: Utilisez un clip comme conteneur de pistes, graphes, effets et temps local.
 section: Guide utilisateur
 parent: composition
+previous: composition
+next: layers
 order: 9
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Utilisez un clip comme conteneur de pistes, graphes, effets et temps local.
 
-## Utilisation {#usage}
+## Modifier et appliquer un clip imbriqué {#usage}
 
 ```image
 {"id": "containers-image-1", "src": "assets/clip-editor.png", "alt": "Conteneur ouvert avec composition, audio et timeline locaux.", "controls": "minimal"}
@@ -22,7 +24,7 @@ Conteneur ouvert avec composition, audio et timeline locaux.
 ```
 
 ```diagram
-{"type": "flow", "title": "Pistes + clips locaux → Effets + graphes locaux → Appliquer / clip parent → Sortie parente", "nodes": [{"id": "node-0", "label": "Pistes + clips locaux", "x": 20, "y": 60, "width": 170}, {"id": "node-1", "label": "Effets + graphes locaux", "x": 255, "y": 60, "width": 180}, {"id": "node-2", "label": "Appliquer / clip parent", "x": 500, "y": 60, "width": 180}, {"id": "node-3", "label": "Sortie parente", "x": 745, "y": 60, "width": 135}], "edges": [{"from": "node-0", "to": "node-1"}, {"from": "node-1", "to": "node-2"}, {"from": "node-2", "to": "node-3"}]}
+{"type": "flow", "title": "Appliquer un montage imbriqué", "nodes": [{"id": "node-0", "label": "Pistes + clips locaux", "x": 20, "y": 60, "width": 170}, {"id": "node-1", "label": "Effets + graphes locaux", "x": 255, "y": 60, "width": 180}, {"id": "node-2", "label": "Appliquer / clip parent", "x": 500, "y": 60, "width": 180}, {"id": "node-3", "label": "Sortie parente", "x": 745, "y": 60, "width": 135}], "edges": [{"from": "node-0", "to": "node-1"}, {"from": "node-1", "to": "node-2"}, {"from": "node-2", "to": "node-3"}], "description": "La timeline locale et ses traitements deviennent le contenu du clip parent lors de l’application du brouillon. Les temps local et parent sont distincts."}
 ```
 
 ```callout

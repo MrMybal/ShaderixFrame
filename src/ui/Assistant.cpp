@@ -37,6 +37,12 @@ std::string modelIdentifier(const cymcp::Json &row) {
 }
 } // namespace
 Assistant::Assistant(Automation &a, AutomationOptions o) : automation(a), options(std::move(o)) {
+    try {
+        auto saved = ModelHubSettings::load(options.configurationFile);
+        hubService = cymcp::path_utf8(saved.serviceExecutable);
+        hubEngine = cymcp::path_utf8(saved.engineExecutable);
+        hubArguments = cymcp::Json(saved.engineArguments).dump();
+    } catch (const std::exception &e) { hubUiError = cymcp::redact_error_message(e.what()); }
     cyui::registerTranslations(
         "fr",
         {{"Assistant", "Assistant"},
@@ -88,6 +94,25 @@ Assistant::Assistant(Automation &a, AutomationOptions o) : automation(a), option
                                  "Autoriser une fois le remplacement du projet non enregistré"},
                                 {"Allow replacing once", "Autoriser un remplacement"}},
                                "Français");
+    cyui::registerTranslations("fr", {
+        {"Shared models (CyModelHub)", "Modèles partagés (CyModelHub)"},
+        {"Search shared models", "Rechercher des modèles partagés"},
+        {"Refresh catalogue", "Actualiser le catalogue"}, {"Previous page", "Page précédente"},
+        {"Next page", "Page suivante"}, {"Shared model path", "Chemin du modèle partagé"},
+        {"Use selected GGUF", "Utiliser le GGUF sélectionné"},
+        {"Only text GGUF models can be loaded by this local engine.", "Ce moteur local peut charger uniquement les modèles GGUF texte."},
+        {"Model files stay shared and read only.", "Les fichiers des modèles restent partagés et en lecture seule."},
+        {"Model connection settings", "Réglages de connexion des modèles"},
+        {"CyModelHub service executable (optional)", "Exécutable du service CyModelHub (facultatif)"},
+        {"llama-server executable", "Exécutable llama-server"},
+        {"Engine arguments (JSON)", "Arguments du moteur (JSON)"},
+        {"Save model settings", "Enregistrer les réglages des modèles"},
+        {"CyModelHub is unavailable. Install it or configure its service executable.", "CyModelHub est indisponible. Installez-le ou indiquez l’exécutable de son service."},
+        {"Open official CyModelHub setup", "Ouvrir le setup officiel de CyModelHub"},
+        {"Reading CyModelHub / starting the local engine...", "Lecture de CyModelHub / démarrage du moteur local…"},
+        {"No shared models found.", "Aucun modèle partagé trouvé."},
+        {"Loaded shared model", "Modèle partagé chargé"}
+    }, "Français");
 }
 Assistant::~Assistant() {
     automation.stop();
@@ -99,6 +124,20 @@ Assistant::~Assistant() {
 }
 void Assistant::poll() {
     controller.poll();
+    hub.poll();
+    if (sharedPending && !hub.state().busy) {
+        sharedPending = false;
+        if (hub.state().error.empty() && hub.state().engineReady) {
+            sharedModel = true;
+            provider = "llama.cpp";
+            selectedConfig = {};
+            selectedModels = cymcp::Json::array();
+            baseUrl = hub.engineUrl(); model.clear(); keyEnvironment.clear();
+            executable.clear(); arguments = "[]";
+            try { connect(false); }
+            catch (const std::exception &e) { error = cymcp::redact_error_message(e.what()); }
+        }
+    }
     if (detection.valid() && detection.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
         try {
             connections = detection.get();
@@ -121,6 +160,14 @@ void Assistant::connect(bool restore) {
     if (!keyEnvironment.empty()) {
         auto key = std::getenv(keyEnvironment.c_str());
         connection.provider.api_key = key ? key : "";
+    }
+    if (sharedModel) {
+        if (!hub.state().engineReady) throw cymcp::Error("ModelNotReady", "The shared model engine is not ready");
+        connection.provider_id = "llama.cpp";
+        connection.model.clear(); // use the exact alias returned by this engine's /v1/models
+        connection.provider = {};
+        connection.provider.settings["base_url"] = hub.engineUrl();
+        connection.provider.api_key = hub.engineToken();
     }
     if (appTools)
         connection.provider.tools = automation.chatTools();
@@ -165,9 +212,15 @@ void Assistant::draw() {
                     context.cancellation = detectionCancellation;
                     return providers->discover({}, context);
                 });
+            ImGui::SameLine();
+            if (ImGui::Button("CyModelHub")) {
+                hubWindow = true;
+                if (!hub.state().busy) refreshHub();
+            }
             for (auto &c : connections) {
                 ImGui::PushID(c.provider_id.c_str());
                 if (ImGui::Selectable((c.name + " (" + c.state + ")").c_str(), provider == c.provider_id)) {
+                    sharedModel = false;
                     provider = c.provider_id;
                     selectedConfig = c.config;
                     keyEnvironment = c.api_key_env;
@@ -191,6 +244,7 @@ void Assistant::draw() {
                         auto id = row.at("id").get<std::string>();
                         auto name = row.at("name").get<std::string>();
                         if (ImGui::Selectable(name.c_str(), provider == id)) {
+                            sharedModel = false;
                             provider = id;
                             selectedConfig = {};
                             selectedModels = cymcp::Json::array();
@@ -205,6 +259,7 @@ void Assistant::draw() {
                     }
                     ImGui::EndCombo();
                 }
+                ImGui::BeginDisabled(sharedModel);
                 field("Model ID", "##model", model);
                 cyui::property(cyui::tr("Models").c_str());
                 if (ImGui::BeginCombo("##models", model.c_str())) {
@@ -220,6 +275,7 @@ void Assistant::draw() {
                     ImGui::EndCombo();
                 }
                 field("Base URL", "##baseurl", baseUrl);
+                ImGui::EndDisabled();
                 cyui::endProperties();
             }
             ImGui::Checkbox(T("AI may use application tools").c_str(), &appTools);
@@ -276,8 +332,9 @@ void Assistant::draw() {
                 if (ImGui::Button(T("Reconnect").c_str()))
                     controller.reconnect();
                 ImGui::SameLine();
-                if (ImGui::Button(T("Disconnect").c_str()))
+                if (ImGui::Button(T("Disconnect").c_str())) {
                     controller.disconnect();
+                }
             }
             if (ImGui::CollapsingHeader(T("Advanced connection").c_str()) &&
                 cyui::beginProperties("AssistantAdvanced")) {
@@ -336,5 +393,99 @@ void Assistant::draw() {
     if (!error.empty())
         cyui::callout(cyui::Tone::error, error.c_str());
     panel->draw("ShaderixFrameChat");
+    if (hubWindow) drawHub();
+}
+ModelHubSettings Assistant::hubSettings() const {
+    ModelHubSettings result;
+    result.serviceExecutable = sx::Utf8Path(hubService);
+    result.engineExecutable = sx::Utf8Path(hubEngine);
+    result.engineArguments = cymcp::parse_json(hubArguments, 65536).get<std::vector<std::string>>();
+    return result;
+}
+void Assistant::refreshHub() {
+    try {
+        hubUiError.clear();
+        ModelHubSettings service;
+        service.serviceExecutable = sx::Utf8Path(hubService);
+        hub.configure(service);
+        cymodelhub::Query query;
+        query.text = hubSearch; query.offset = hubPage * 100;
+        hub.refresh(query);
+    } catch (const std::exception &e) { hubUiError = cymcp::redact_error_message(e.what()); }
+}
+void Assistant::drawHub() {
+    ImGui::SetNextWindowSize(cyui::dp(640, 590), ImGuiCond_Appearing);
+    if (ImGui::Begin(T("Shared models (CyModelHub)").c_str(), &hubWindow)) {
+        const auto &state = hub.state();
+        ImGui::TextWrapped("%s", cyui::tr("Model files stay shared and read only.").c_str());
+        ImGui::InputTextWithHint("##hub-search", cyui::tr("Search shared models").c_str(), &hubSearch);
+        ImGui::BeginDisabled(state.busy);
+        if (ImGui::Button(T("Refresh catalogue").c_str())) { hubPage = 0; refreshHub(); }
+        ImGui::SameLine();
+        ImGui::BeginDisabled(hubPage == 0);
+        if (ImGui::Button(T("Previous page").c_str())) { --hubPage; refreshHub(); }
+        ImGui::EndDisabled(); ImGui::SameLine();
+        ImGui::BeginDisabled((hubPage + 1) * 100 >= state.total);
+        if (ImGui::Button(T("Next page").c_str())) { ++hubPage; refreshHub(); }
+        ImGui::EndDisabled();
+        ImGui::EndDisabled();
+        if (state.busy) ImGui::TextWrapped("%s", cyui::tr("Reading CyModelHub / starting the local engine...").c_str());
+        if (ImGui::BeginChild("HubCatalogue", {0, cyui::dp(170)}, ImGuiChildFlags_Borders)) {
+            for (const auto &item : state.models) {
+                ImGui::PushID(item.id.c_str());
+                auto label = item.name + " / " + item.format + "###model";
+                if (ImGui::Selectable(label.c_str(), hubSelected == item.id)) hubSelected = item.id;
+                ImGui::PopID();
+            }
+            if (state.models.empty() && !state.busy)
+                ImGui::TextWrapped("%s", cyui::tr("No shared models found.").c_str());
+        }
+        ImGui::EndChild();
+        const cymodelhub::Model *selected = nullptr;
+        for (const auto &item : state.models) if (item.id == hubSelected) selected = &item;
+        std::string sharedPath = selected ? cymcp::path_utf8(selected->path) : "";
+        ImGui::TextUnformatted(cyui::tr("Shared model path").c_str());
+        ImGui::InputText("##hub-path", &sharedPath, ImGuiInputTextFlags_ReadOnly);
+        const bool compatible = selected && selected->format == "gguf" && selected->type == "model" &&
+                                selected->modality == "text" && !selected->missing && !selected->unsafe;
+        ImGui::BeginDisabled(state.busy || controller.state().busy || !compatible);
+        if (cyui::primaryButton(T("Use selected GGUF").c_str())) {
+            try {
+                auto settings = hubSettings(); hub.configure(settings);
+                sharedPending = hub.load(selected->id, settings, options.privateDirectory / "local-engine");
+                hubUiError.clear();
+            } catch (const std::exception &e) { hubUiError = cymcp::redact_error_message(e.what()); }
+        }
+        ImGui::EndDisabled();
+        if (selected && !compatible)
+            ImGui::TextWrapped("%s", cyui::tr("Only text GGUF models can be loaded by this local engine.").c_str());
+        if (state.engineReady) {
+            ImGui::TextUnformatted(cyui::tr("Loaded shared model").c_str());
+            ImGui::TextWrapped("%s", cymcp::path_utf8(state.loadedPath).c_str());
+        }
+        if (ImGui::CollapsingHeader(T("Model connection settings").c_str())) {
+            ImGui::BeginDisabled(state.busy);
+            auto field = [&](const char *label, const char *id, std::string &value) {
+                ImGui::TextUnformatted(cyui::tr(label).c_str());
+                ImGui::SetNextItemWidth(-1); ImGui::InputText(id, &value);
+            };
+            field("CyModelHub service executable (optional)", "##hub-service", hubService);
+            field("llama-server executable", "##hub-engine", hubEngine);
+            field("Engine arguments (JSON)", "##hub-arguments", hubArguments);
+            if (ImGui::Button(T("Save model settings").c_str())) {
+                try { hubSettings().save(options.configurationFile); hubUiError.clear(); }
+                catch (const std::exception &e) { hubUiError = cymcp::redact_error_message(e.what()); }
+            }
+            ImGui::EndDisabled();
+        }
+        if (!hubUiError.empty()) cyui::callout(cyui::Tone::error, hubUiError.c_str());
+        if (!state.error.empty()) cyui::callout(cyui::Tone::error, (state.errorCode + ": " + state.error).c_str());
+        if (state.errorCode == "ServiceUnavailable") {
+            ImGui::TextWrapped("%s", cyui::tr("CyModelHub is unavailable. Install it or configure its service executable.").c_str());
+            if (ImGui::Button(T("Open official CyModelHub setup").c_str()))
+                ShellExecuteW(GetActiveWindow(), L"open", sx::Widen(ModelHub::setupUrl).c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+        }
+    }
+    ImGui::End();
 }
 } // namespace sf

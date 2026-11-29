@@ -9,11 +9,14 @@ import urllib.error
 import urllib.request
 import uuid
 
-exe, cli = (Path(p).resolve() for p in sys.argv[1:3])
+exe, cli, probe = (Path(p).resolve() for p in sys.argv[1:4])
 work = exe.parent / 'test-output/access-profiles' / uuid.uuid4().hex
 work.mkdir(parents=True)
+from native_env import isolate
+isolate(work)
 flags = subprocess.CREATE_NO_WINDOW if sys.platform == 'win32' else 0
 environment = dict(os.environ, LOCALAPPDATA=str(work / 'local'))
+if sys.platform != 'win32': environment['XDG_CONFIG_HOME'] = environment['LOCALAPPDATA']
 
 
 def run(arguments, expected=0):
@@ -62,7 +65,7 @@ class Editor:
                 return json.load(response)
         except urllib.error.HTTPError as error:
             assert error.code == status, (error.code, status)
-            return None
+            return json.load(error) if error.headers.get_content_type() == 'application/json' else None
 
     def rpc(self, method, params=None, token=None, status=200):
         self.counter += 1
@@ -113,14 +116,59 @@ for default, config in ((True, {}), (False, {'compact': False}),
         controlled = profile in ('local_controlled', 'protected')
         token = app.connection.get('token')
         assert bool(token) == secured
+        # Identity is public even in token profiles, without leaking tools or credentials.
+        for credential in (None, 'invalid-test-token'):
+            headers = {} if credential is None else {'Authorization': 'Bearer ' + credential}
+            request = urllib.request.Request(app.base + '/.well-known/cymcp', headers=headers)
+            with urllib.request.urlopen(request, timeout=10) as response:
+                assert response.status == 200
+                assert response.headers['Cache-Control'] == 'no-store'
+                advertisement = json.load(response)
+            assert advertisement == {'protocol': 'mcp', 'path': '/mcp', 'name': 'ShaderixFrame',
+                                     'version': '0.7.5', 'requiresToken': secured}, advertisement
+        for headers in ({'Host': 'untrusted.example'}, {'Origin': 'https://untrusted.example'}):
+            request = urllib.request.Request(app.base + '/.well-known/cymcp', headers=headers)
+            try:
+                urllib.request.urlopen(request, timeout=10)
+                raise AssertionError('Public identity must retain Host/Origin checks')
+            except urllib.error.HTTPError as error:
+                assert error.code == 403
+        found = run([probe, app.base + '/mcp'])
+        assert found['name'] == 'ShaderixFrame' and found['version'] == advertisement['version'], found
+        assert found['status'] == ('authentication_required' if secured else 'active'), found
+        if secured:
+            assert found['advertised'], found
+        hub = os.environ.get('SF_CYMCP_HUB')
+        if hub:
+            inventory = run([hub, '--list', '--workspace', work])
+            rows = [row for row in inventory['servers']
+                    if row.get('connection', {}).get('url') == app.base + '/mcp']
+            assert len(rows) == 1, 'CyMCPHub did not discover the editor listener'
+            row = rows[0]
+            assert row['status'] == ('authentication_required' if secured else 'verified'), row
+            assert row['serverName'] == 'ShaderixFrame' and row['serverVersion'] == '0.7.5', row
         if secured:
             app.rpc('initialize', initialize, status=401)
             app.rpc('initialize', initialize, token='invalid-test-token', status=401)
             app.post('/v1', {'method': 'describe'}, status=401)
             run([cli, 'invoke', 'status', '--connect=' + app.base], 4)
-        app.rpc('initialize', initialize, token)
+        identity = app.rpc('initialize', initialize, token)['serverInfo']
+        assert identity == {'name': advertisement['name'], 'version': advertisement['version']}, identity
+        # The separate MCP handler rejects SDK envelopes; /v1 retains the active profile's rights.
+        app.post('/mcp', {'method': 'describe'}, token, status=400)
+        sdk = app.post('/v1', {'method': 'invoke', 'name': 'set_sequence',
+                             'arguments': {'name': 'SDK profile edit'}}, token,
+                       status=403 if controlled else 200)
+        if controlled:
+            assert sdk['error']['code'] == 'AccessDenied', sdk
+        else:
+            assert sdk['ok'], sdk
+            assert app.call('status', token=token)['project']['name'] == 'SDK profile edit'
         tools = app.rpc('tools/list', token=token)['tools']
         assert len(tools) == 186
+        if secured:
+            app.rpc('tools/list', status=401)
+            app.rpc('tools/call', {'name': 'set_sequence', 'arguments': {'name': 'Unauthenticated'}}, status=401)
         assert app.call('status', token=token)['ok']
         assert len(run([cli, 'list', '--connect=' + str(app.descriptor)])['operations']) == 186
         if controlled:
@@ -195,4 +243,5 @@ for profile in ('local_controlled', 'protected'):
     run([cli, 'invoke', 'set_sequence', '--json={"name":"Denied"}', '--mcp-profile=' + profile, '--warp'], 3)
 run([cli, 'invoke', 'set_sequence', '--json={"width":"invalid"}', '--warp'], 2)
 run([cli, 'list', '--mcp-profile=typo'], 2)
-print('Real editor: all four profiles, Free defaults/migration, address-only HTTP/CLI, shared stdio state, validation, controlled permissions and Protected authentication passed')
+print('Real editor: public identity, SDK probe, all four profiles, Free defaults/migration, address-only HTTP/CLI, SDK /v1 rights, shared stdio state, validation, controlled permissions and Protected authentication passed')
+print('CyMCPHub port discovery: ' + ('passed for all profiles' if os.environ.get('SF_CYMCP_HUB') else 'not requested (set SF_CYMCP_HUB to its executable)'))

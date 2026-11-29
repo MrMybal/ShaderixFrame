@@ -4,20 +4,22 @@ title: Plugins natifs, VST3, OFX et shaders
 description: Installez des effets compatibles et comprenez les contrats pris en charge.
 section: Guide utilisateur
 parent: library
+previous: library
+next: devices
 order: 27
-sourceRevision: 3
+sourceRevision: 5
 ---
 
 Installez des effets compatibles et comprenez les contrats pris en charge.
 
-## Utilisation {#usage}
+## Choisir un format d’effet compatible {#usage}
 
 Plugins & MCP expose catalogue et intégration. Les plugins shaders déclarent plugin.json avec chemins relatifs HLSL/graphes dans leur dossier. Recharger le catalogue découvre les changements ; les sources déjà appliquées restent dans les projets. Gardez versions de manifeste et ABI SDK cohérentes lors des mises à jour.
 
 | Format | Hébergement et limites |
 | --- | --- |
-| Audio natif | DLL Windows x64 ; ABI v1 ShaderixFramePlugin.h ; worker isolé ; jusqu’à 64 paramètres |
-| Audio VST3 | Effets x64 via CyDAWPluginWorker.exe ; jusqu’à 512 contrôles ; interface, état opaque et .sfvstpreset |
+| Audio natif | DLL Windows x64 ou .so Linux x64 ; ABI v1 ShaderixFramePlugin.h ; worker isolé ; jusqu’à 64 paramètres |
+| Audio VST3 | Effets x64 natifs via le CyDAWPluginWorker de la plateforme ; jusqu’à 512 contrôles ; interface, état opaque et .sfvstpreset |
 | Image OFX | Filtres x64 RGBA float pris en charge dans un worker isolé ; HDR et alpha préservés |
 | HLSL / graphe | Effets, générateurs et transitions par manifeste ; copiés au projet à l’utilisation |
 
@@ -26,7 +28,7 @@ Plugins & MCP expose catalogue et intégration. Les plugins shaders déclarent p
 ```
 
 ```callout
-{"type": "note", "title": "Remarque", "body": "VST3 exige le worker CyDAW fourni séparément. OFX couvre un sous-ensemble de filtres, pas une compatibilité universelle. Le paquet source inclut en-têtes SDK et informations de licence ; les licences des plugins restent celles de leurs auteurs."}
+{"type": "note", "title": "Remarque", "body": "VST3 utilise le worker CyDAW de la plateforme inclus dans le paquet. Les plugins Windows ne fonctionnent pas dans le worker Linux natif. OFX couvre un sous-ensemble de filtres, pas une compatibilité universelle. Le paquet source inclut en-têtes SDK et informations de licence ; les licences des plugins restent celles de leurs auteurs."}
 ```
 
 ## Manifeste de plugin shader {#shader-plugin-manifest}

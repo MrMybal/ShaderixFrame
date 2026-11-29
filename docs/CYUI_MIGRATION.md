@@ -1,5 +1,29 @@
 # Modular CyUI migration
 
+## Current dependency: 1.3.0
+
+The current source snapshot is CyUI **1.3.0**, commit
+`1e9ed1f5fb6981fb54644184766c44a3cb93691e`, replacing 1.2.0 at
+`6ef01cfcdb197f3a89d64618ce5ef8818c704728`. It was imported with
+`tools/sync_cyui.py` from the exact official Git commit; all snapshot fingerprints
+were verified before replacement. There were no local modifications inside the
+snapshot. Application adapters, selected CMake modules and the sole host ImGui
+target are preserved. The upstream integration/localization/module guides and
+1.3.0 release notes were reviewed. No new optional module is enabled.
+
+`cyui_integration_tests` verifies the actual linked headers expose
+`CYUI_VERSION == "1.3.0"` and `CYUI_VERSION_NUM == 10300`, alongside the existing
+locale/context, HLSL editor, curve and node contracts. Python is only a build/test
+tool in ShaderixFrame; the Python CyUI package is not used.
+
+Possible future adoptions are separate from this dependency update: the new
+`imageCompare` could replace parts of the Composition comparison view, while
+`nodeNavigator` and `timelineNavigator` could replace parts of the product's graph
+and timeline navigation UI. These need product-behavior review before replacing
+the retained domain adapters.
+
+The following sections document the original modular migration and its decisions.
+
 This is a source migration after the published 0.13 alpha; it does not replace the
 published alpha or change the project schema. Existing local engine/audio changes
 were retained. The integration is included in 0.14.0-alpha.1; upstream checkouts remain unmodified.

@@ -473,11 +473,11 @@ void Editor::loadSoundOutput() {
     audioDeviceRead = true;
     std::string text;
     Json saved;
-    if (sx::ReadTextFile(sx::Narrow((root / "audio-output.json").wstring()), text) && Json::Parse(text, saved))
+    if (sx::ReadTextFile(sx::PathText((configRoot / "audio-output.json")), text) && Json::Parse(text, saved))
         AudioOutput::chosenDevice() = saved["device"].S();
 }
 void Editor::soundOutputMenu() {
-    auto file = root / "audio-output.json";
+    auto file = configRoot / "audio-output.json";
     if (!ImGui::BeginMenu(cyui::trLabel("Sound Output").c_str()))
         return;
     auto choose = [&](const std::string &name) {
@@ -487,7 +487,7 @@ void Editor::soundOutputMenu() {
         if (!panelSuffix.empty() || !ImGui::GetIO().IniFilename)
             return;
         try {
-            AtomicFile output(sx::Narrow(file.wstring()));
+            AtomicFile output(sx::PathText(file));
             {
                 Json saved = Json::Object();
                 saved["device"] = name;
@@ -516,7 +516,7 @@ void Editor::saveKeymap() {
     if (!panelSuffix.empty() || !ImGui::GetIO().IniFilename)
         return;
     try {
-        AtomicFile output(sx::Narrow((root / "keymap.json").wstring()));
+        AtomicFile output(sx::PathText((configRoot / "keymap.json")));
         {
             std::ofstream file(output.path(), std::ios::binary);
             file << keymap.json().Dump(2);
@@ -532,7 +532,7 @@ void Editor::shortcutsPanel() {
         keymapRead = true;
         std::string text;
         Json document;
-        if (sx::ReadTextFile(sx::Narrow((root / "keymap.json").wstring()), text) && Json::Parse(text, document))
+        if (sx::ReadTextFile(sx::PathText((configRoot / "keymap.json")), text) && Json::Parse(text, document))
             keymap.load(document);
     }
     if (!keymapCapture.empty()) {

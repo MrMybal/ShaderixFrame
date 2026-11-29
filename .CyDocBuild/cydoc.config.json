@@ -1,6 +1,6 @@
 {
   "name": "ShaderixFrame",
-  "version": "0.15.0-alpha.2",
+  "version": "0.15.0-alpha.4",
   "defaultLocale": "en",
   "locales": [
     {
@@ -19,7 +19,8 @@
   "out": "../Documentation",
   "modules": [
     "image",
-    "gallery"
+    "gallery",
+    "graph"
   ],
   "aliases": {
     "overview": "welcome",

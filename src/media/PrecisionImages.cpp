@@ -5,7 +5,9 @@
 #include <fstream>
 #include <set>
 #include <sstream>
+#ifdef _WIN32
 #include <wincodec.h>
+#endif
 namespace sf {
 using DirectX::PackedVector::XMConvertFloatToHalf;
 using DirectX::PackedVector::XMConvertHalfToFloat;
@@ -13,6 +15,7 @@ static void dimensions(unsigned w, unsigned h, size_t count) {
     if (!w || !h || uint64_t(w) * h > 67108864 || count != uint64_t(w) * h * 4)
         throw std::runtime_error("Invalid high-precision pixels");
 }
+#ifdef _WIN32
 void writePng16(const FloatImage &i, const std::string &path) {
     dimensions(i.width, i.height, i.rgba.size());
     std::vector<uint16_t> pixels(i.rgba.size());
@@ -54,6 +57,7 @@ void writePng16(const FloatImage &i, const std::string &path) {
     stream.Reset();
     output.commit();
 }
+#endif
 template <class T> static void put(std::ostream &s, T x) {
     s.write(reinterpret_cast<const char *>(&x), sizeof(x));
 }

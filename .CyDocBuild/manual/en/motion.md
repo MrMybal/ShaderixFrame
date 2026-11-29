@@ -4,13 +4,15 @@ title: Motion design and widget hierarchy
 description: Build animated layouts from text, shapes, images and groups.
 section: User guide
 parent: composition
+previous: welcome#start
+next: titles
 order: 15
-revision: 3
+revision: 4
 ---
 
 Build animated layouts from text, shapes, images and groups.
 
-## Using this feature {#usage}
+## Arrange and animate a widget hierarchy {#usage}
 
 ```image
 {"id": "motion-image-1", "src": "assets/motion-design.png", "alt": "Widget hierarchy, title selection and rendered layout.", "controls": "minimal"}

@@ -3,9 +3,11 @@ id: mcp
 title: Integrated MCP automation
 description: Use the integrated assistant, command line and MCP on the same application operations.
 section: User guide
-parent: api-links
+parent: welcome
+previous: welcome#start
+next: api-links
 order: 33
-revision: 8
+revision: 12
 ---
 
 Use the integrated assistant, command line and MCP on the same application operations.
@@ -41,6 +43,8 @@ Start ShaderixFrame.exe with --mcp to expose JSON-RPC 2.0 over standard input/ou
 {"type": "note", "title": "Alpha 0.15", "body": "The assistant and console companion are included with this alpha. Earlier 0.14 packages do not contain them. Providers, models and credentials are configured separately."}
 ```
 
+On Linux, use `ShaderixFrame` and `ShaderixFrameCLI` without `.exe` in the commands below.
+
 ## Integrated assistant {#assistant}
 
 Open **View > Assistant**, or start with `--assistant`. The panel uses CyMCPSDK ChatUI and native CyUI Markdown rendering. Open **Assistant settings**, detect installed providers, select a detected connection or enter its provider ID and settings, then choose **Connect / New chat**. Discovery runs on a worker and sends no prompt. No provider is silently substituted after an error.
@@ -50,6 +54,12 @@ Use an existing Ollama, LM Studio or llama.cpp service for local models, a compa
 **AI may use application tools** attaches the shared registry on the next connection. Tool-capable transports include Codex dynamic tools and compatible API function calls. Other native agents need their own configured MCP connection; attaching tools to an unsupported transport reports an error. Native agent permissions remain separate from application permissions.
 
 Messages stream into the transcript. Cancel interrupts an active turn while retaining its partial response. Errors remain visible. Attachments selected with the composer are loaded on its worker and transmitted only when you send. Their supported types depend on the provider/model. Enable **Save conversation history** for private atomic checkpoints under the assistant's conversation directory. Restore uses the selected history ID and the exact saved native session; it never automatically resends a turn. Reconnect preserves that session.
+
+## Shared models with CyModelHub {#shared-models}
+
+In Assistant settings, open **CyModelHub** to browse the shared catalogue. Select a text GGUF and choose **Use selected GGUF**. Under **Model connection settings**, supply your installed `llama-server`; the optional service executable overrides normal CyModelHub discovery (`CYMODELHUB_SERVICE` also works). Save these settings in the existing Assistant configuration. A missing service shows a link to the official setup.
+
+Catalogue queries and engine startup run on a worker. The selected identity and GGUF/text compatibility are checked before the engine opens the returned shared entry directly. No model copy, automatic download or hash-verification claim is made. Install missing models in CyModelHub, then refresh. Other formats remain visible but are not loaded by this engine. Existing provider model selection remains available. Closing the application stops only its own local engine and leaves CyModelHub active.
 
 ## Command line {#cli}
 
@@ -68,6 +78,8 @@ Use `--args=arguments.json` instead of inline JSON when shell quoting is inconve
 ## Connect to the open editor {#instances}
 
 In Assistant settings, **Start local MCP** starts an HTTP server on `127.0.0.1`. Free is the default profile: use **Copy MCP address** and connect with that address alone. The address ends in `/mcp`; direct SDK JSON calls use `/v1`. No public-network interface is bound. Host and Origin checks remain active. The server is started only when requested.
+
+CyMCPSDK 0.7.5 publishes `GET /.well-known/cymcp` on that same port. This public announcement contains only `protocol`, `path`, `name`, `version` and `requiresToken`, including in Protected mode without a token. The version matches the MCP server's SDK version; `status` returns the application version. Credentials and tool catalogues stay out of the announcement. CyMCPHub handles port scanning and verifies the MCP identity; ShaderixFrame does not scan other applications.
 
 ```powershell
 ShaderixFrame.exe --mcp-http --mcp-info=private/instance.json --assistant
@@ -88,9 +100,17 @@ Replace `PORT` with the actual address shown in Assistant settings. `--connect=p
 
 Set `"access_profile": "protected"` in the automation configuration, or use `--mcp-profile=protected` on either executable. Valid IDs are `free`, `local_controlled`, `token_only` and `protected` (`protected_access` is also accepted). An explicit choice is preserved. Existing configuration files without this field use Free; invalid values report an error. A command-line profile overrides the configured profile for that process.
 
-Assistant settings also save a profile choice while preserving other configuration fields. Restart the application to apply it; a running server retains its current profile. Without `--automation-config`, the saved choice lives in `%LOCALAPPDATA%/ShaderixFrame/Assistant/automation.json`. A custom configuration remains the selected configuration file.
+Assistant settings also save a profile choice while preserving other configuration fields. Restart the application to apply it; a running server retains its current profile. Without `--automation-config`, the saved choice uses `automation.json` in this copy’s Assistant folder:
 
-The assistant, CLI and MCP share the same operation registry. Free and Token only use `Policy::allow_all()` and permit edits, Undo, saving and replacement of unsaved projects without a write toggle or discard confirmation. The 163 business operations and 23 GUI operations keep their argument schemas, project validation, rollback and owning-thread dispatch. Free does not install a shell or add unselected external tools.
+| Copy | Assistant folder |
+| --- | --- |
+| Windows installation | `%LOCALAPPDATA%/ShaderixFrame/Assistant` |
+| Linux installation | `$XDG_CONFIG_HOME/ShaderixFrame/Assistant`, normally `~/.config/ShaderixFrame/Assistant` |
+| Managed portable, either system | `UserData/config/Assistant` inside that portable’s folder |
+
+A custom configuration remains the selected configuration file.
+
+The assistant, CLI and MCP share the same operation registry. Free and Token only permit edits, Undo, saving and replacement of unsaved projects without a write toggle or discard confirmation. The 163 business operations and 23 GUI operations keep their argument schemas, project validation, rollback and owning-thread dispatch. Free does not install a shell or add unselected external tools.
 
 In controlled profiles, **Allow application changes** or `--allow-changes` enables writes; a connected CLI cannot grant it. Replacing unsaved work additionally requires **Allow replacing once** or standalone `--confirm-discard`. Synthetic input cannot grant these permissions or change the saved profile. No operation is automatically replayed after a timeout, cancellation or expired reference. Provider account authentication and native agent permissions remain separate.
 
@@ -125,7 +145,7 @@ ShaderixFrameCLI.exe invoke ui_panel --json='{"panel":"DSP Graph","visible":true
 
 ## Independent runtime options {#optimizations}
 
-Pass `--automation-config=FILE.json` to the application or CLI. Start from `docs/assistant-config.example.json`. Each option is independent: `access_profile`, `compact`, `disk_spooling`, `notifications`, `performance`, `inline_bytes`, `chunk_bytes`, `memory_bytes`, `disk_bytes`, `retention_seconds` and `cache_seconds`. The default private root is `%LOCALAPPDATA%/ShaderixFrame/Assistant`; `private_directory` overrides it.
+Pass `--automation-config=FILE.json` to the application or CLI. Start from `docs/assistant-config.example.json`. Each option is independent: `access_profile`, `compact`, `disk_spooling`, `notifications`, `performance`, `inline_bytes`, `chunk_bytes`, `memory_bytes`, `disk_bytes`, `retention_seconds` and `cache_seconds`. Private files use the Assistant folder above by default; `private_directory` overrides it.
 
 Compact chat discovery exposes five tools: search, describe, call, resource read and native literal grep. Search for a command, load its full schema, then call it. Full MCP discovery remains available. `shaderixframe://project` is a bounded immutable JSON snapshot of the current sequence. UI edits refresh that snapshot within about half a second; automation edits refresh it immediately. Resource manifests and `firstUri`/`nextUri` chunks preserve full content during retention. References are private to the calling principal; expired ones fail without rerunning an action. Disk spooling is off by default; when enabled its default quota is 512 MiB. No ripgrep process or arbitrary file tree is enabled.
 

@@ -4,13 +4,15 @@ title: Shader Graph and HLSL
 description: Author image effects with Shaderixel nodes or shader source code.
 section: User guide
 parent: composition
+previous: track-graphs
+next: library
 order: 12
-revision: 3
+revision: 4
 ---
 
 Author image effects with Shaderixel nodes or shader source code.
 
-## Using this feature {#usage}
+## Build an image effect and compile it {#usage}
 
 ```image
 {"id": "shaders-image-1", "src": "assets/shader-graph.png", "alt": "An image input, desaturation node, animated parameter and output.", "controls": "minimal"}
@@ -18,7 +20,7 @@ Author image effects with Shaderixel nodes or shader source code.
 An image input, desaturation node, animated parameter and output.
 
 ```steps
-{"items": [{"title": "Step 1", "body": "Select the video clip or graph node to edit, then open Shader Graph. Add nodes from the catalogue or import a compatible Shaderixel graph JSON."}, {"title": "Step 2", "body": "Connect typed ports from the image input through processing to the output. Select a node for parameters; use Fit All, wheel zoom and middle-drag to navigate."}, {"title": "Step 3", "body": "Use parameter nodes to expose values for animation. Compile/apply the graph and inspect the composition. Validation and shader compiler errors identify incompatible ports or invalid code."}, {"title": "Step 4", "body": "Open HLSL for text editing. Start from an existing working library effect, change a small part, compile and compare. Shader source and settings are copied into the project."}]}
+{"items": [{"title": "Select the effect target", "body": "Select the video clip or graph node to edit, then open Shader Graph. Add nodes from the catalogue or import a compatible Shaderixel graph JSON.", "result": "The intended clip or shader node is the editing target.", "troubleshooting": "A shader on another clip will not change the selected image."}, {"title": "Connect an image-processing path", "body": "Connect typed ports from the image input through processing to the output. Select a node for parameters; use Fit All, wheel zoom and middle-drag to navigate.", "result": "The image input reaches the output through compatible ports.", "troubleshooting": "Resolve port type errors before compiling."}, {"title": "Expose a value and compile", "body": "Use parameter nodes to expose values for animation. Compile/apply the graph and inspect the composition. Validation and shader compiler errors identify incompatible ports or invalid code.", "result": "Compilation succeeds and the composition shows the effect.", "troubleshooting": "Read the first compiler error; check parameter identifiers and the output connection."}, {"title": "Make a small HLSL change", "body": "Open HLSL for text editing. Start from an existing working library effect, change a small part, compile and compare. Shader source and settings are copied into the project.", "result": "The revised effect compiles and changes the intended picture.", "troubleshooting": "Start again from a working library effect if the host contract is unclear; see [HLSL interface](doc:reference-hlsl)."}]}
 ```
 
 The native HLSL path supports up to four inputs, multiple passes and frame history for ordinary effects. The exact uniforms, input declarations and metadata depend on the effect contract: copy the declaration style of the supplied shaders. Transitions have a separate two-image/progress contract and remain single-pass. A shader valid in another host can require adaptation.

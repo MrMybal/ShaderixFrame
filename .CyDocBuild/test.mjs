@@ -9,6 +9,7 @@ import { createDocumentation, createLink, parseLink, hasAnchor } from 'cydoc';
 import { mountViewer } from 'cydoc/viewer';
 import image from 'cydoc/modules/image';
 import gallery from 'cydoc/modules/gallery';
+import graph from 'cydoc/modules/graph';
 const work=dirname(fileURLToPath(import.meta.url)), root=dirname(work);
 const data=JSON.parse(await readFile(resolve(root,'Documentation/DocData/manifest.json'),'utf8'));
 const contracts=JSON.parse(await readFile(resolve(work,'api/mcp-tools.json'),'utf8'));
@@ -24,7 +25,7 @@ function fixture(t,route='en/quickstart',extra={}) {
   const network={calls:0};window.fetch=()=>{network.calls++;throw new Error('No network in fixture');};
   let reader;
   t.after(async()=>{reader?.destroy();window.dispatchEvent(new window.Event('pagehide'));await window.happyDOM.abort();window.close();for(const [key,descriptor] of previous){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}});
-  return {window,host,network,mount:(manifest=data)=>reader=mountViewer(host,manifest,{homePage:'welcome',initialTheme:'dark',assetBase:'DocData/',storageId:'shaderixframe-help-test',modules:{image:async()=>image,gallery:async()=>gallery}})};
+  return {window,host,network,mount:(manifest=data)=>reader=mountViewer(host,manifest,{homePage:'welcome',initialTheme:'dark',assetBase:'DocData/',storageId:'shaderixframe-help-test',modules:{image:async()=>image,gallery:async()=>gallery,graph:async()=>graph}})};
 }
 
 test('bilingual human content, nested public APIs, stable aliases and no source/maintenance pages',async()=>{
@@ -46,6 +47,48 @@ test('bilingual human content, nested public APIs, stable aliases and no source/
   assert.ok(!docs.search('previous-migration','en').length);
   const incomplete=structuredClone(data);incomplete.pages=incomplete.pages.filter(p=>!(p.id==='quickstart'&&p.locale==='fr'));
   assert.deepEqual(createDocumentation(incomplete).availableLocales().map(x=>x.code),['en']);
+});
+
+test('learning paths, guide search and tutorial outcomes remain bilingual',async t=>{
+  const docs=createDocumentation(data);
+  for(const locale of ['en','fr']) {
+    const first=docs.resolve('quickstart',locale).page;
+    assert.equal(first.next,'workspaces');
+    assert.equal(first.kind,'guide');
+    assert.ok(first.html.includes('class="step-result"'));
+    assert.ok(first.html.includes('class="step-troubleshooting"'));
+    assert.equal(docs.resolve('examples',locale).page.next,'');
+    assert.equal(docs.resolve('dsp',locale).page.parent,'mixer');
+    assert.equal(docs.resolve('mcp',locale).page.parent,'welcome');
+    assert.equal(docs.resolve('api-links',locale).page.parent,undefined);
+    assert.ok(docs.search(locale==='fr'?'graphe':'graph',locale,50,{kind:'guide'}).some(r=>r.page.id==='dsp'));
+  }
+  const {window,host,mount}=fixture(t);mount();await settle();
+  assert.equal(host.querySelector('.pagination-next').getAttribute('href'),'#/en/workspaces');
+  window.location.hash='#/fr/examples';window.dispatchEvent(new window.HashChangeEvent('hashchange'));await settle();
+  assert.ok(!host.querySelector('.pagination-next'));
+});
+
+test('diagram alternatives and audio graph exploration are accessible without network',async t=>{
+  const {window,host,mount,network}=fixture(t,'fr/dsp?media=dsp-parallel-eq');mount();await settle();
+  const graphHost=host.querySelector('[data-cydoc-id="dsp-parallel-eq"]');
+  assert.equal(graphHost.querySelectorAll('[data-node]').length,5,graphHost.textContent);
+  const stage=graphHost.querySelector('.media-stage');
+  const wheel=new window.WheelEvent('wheel',{deltaY:100,bubbles:true,cancelable:true});stage.dispatchEvent(wheel);
+  assert.equal(wheel.defaultPrevented,false,'Reading mode must allow page scrolling');
+  const text=graphHost.querySelector('.graph-text-view');text.open=true;text.dispatchEvent(new window.Event('toggle'));await settle();
+  assert.match(text.textContent,/Somme stéréo/);
+  const find=text.querySelector('input');find.value='seconde';find.dispatchEvent(new window.Event('input',{bubbles:true}));
+  assert.equal(text.querySelectorAll('.graph-node-list>li').length,1);
+  assert.match(text.querySelector('.graph-node-list').textContent,/EQ B/);
+  const explore=graphHost.querySelector('[data-graph="explore"]');explore.click();
+  const captured=new window.WheelEvent('wheel',{deltaY:100,bubbles:true,cancelable:true});stage.dispatchEvent(captured);
+  assert.equal(captured.defaultPrevented,true);
+  stage.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+  assert.equal(explore.getAttribute('aria-pressed'),'false');
+  assert.ok(host.querySelector('.diagram-description'));
+  assert.ok(host.querySelector('.diagram-expand'));
+  assert.equal(network.calls,0);
 });
 
 test('current viewer header search, tree tooltips, language and reading positions',async t=>{

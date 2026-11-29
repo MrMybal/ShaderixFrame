@@ -6,6 +6,9 @@
 #include <fstream>
 #include <iostream>
 #include <mfapi.h>
+#ifndef _WIN32
+#include <gif_lib.h>
+#endif
 
 static int checks = 0;
 static void require(bool condition, const char *message) {
@@ -264,6 +267,8 @@ int main(int argc, char **argv) {
                 "Builtin and plugin catalogue, with every Shaderixel effect");
         for (auto &d : s.renderer.library.definitions)
             try {
+                if (std::getenv("SF_TRACE_SHADERS"))
+                    std::cerr << "Validating shader " << d.id << std::endl;
                 s.renderer.validateShader(d.code);
             } catch (const std::exception &e) {
                 throw std::runtime_error(d.id + " : " + e.what());
@@ -1069,6 +1074,7 @@ int main(int argc, char **argv) {
             styleArgs["style"] = "neon";
             sf::Protocol(s).execute("apply_title_style", styleArgs);
             double neonBlue = channelMean(s.project, 1, 0), neonRed = channelMean(s.project, 1, 2);
+            std::cout << "Title luminance: " << unwritten << ", " << written << ", " << classicBlue << ", " << neonBlue << ", " << neonRed << std::endl;
             require(unwritten < written * .2 && written > 1 && neonBlue > classicBlue * 1.2 && neonBlue > neonRed,
                     "A typewritten title starts empty and ends whole, and the neon style glows cyan");
             // Automatic grade: a solid blue-cast picture comes out neutral and near 18 % grey.
@@ -1862,6 +1868,7 @@ int main(int argc, char **argv) {
                 int gifFrames = sf::Protocol(s).execute("export_gif", gif)["frames"].I();
                 UINT decodedFrames = 0, gifWidth = 0, gifHeight = 0;
                 {
+#ifdef _WIN32
                     sf::Com<IWICImagingFactory> factory;
                     sf::Com<IWICBitmapDecoder> decoder;
                     sf::Com<IWICBitmapFrameDecode> first;
@@ -1871,6 +1878,11 @@ int main(int argc, char **argv) {
                                                                      WICDecodeMetadataCacheOnDemand, &decoder)) &&
                         SUCCEEDED(decoder->GetFrameCount(&decodedFrames)) && SUCCEEDED(decoder->GetFrame(0, &first)))
                         first->GetSize(&gifWidth, &gifHeight);
+#else
+                    int error=0;
+                    auto *decoder=DGifOpenFileName((sandbox/"clip.gif").c_str(),&error);
+                    if(decoder){if(DGifSlurp(decoder)==GIF_OK){decodedFrames=decoder->ImageCount;gifWidth=decoder->SWidth;gifHeight=decoder->SHeight;}DGifCloseFile(decoder,&error);}
+#endif
                 }
                 require(gifFrames == 20 && decodedFrames == 20 && gifWidth == 160 && gifHeight == 90,
                         "An animated GIF of two seconds at 10 frames per second decodes as 20 frames of 160 x 90");
@@ -1951,6 +1963,7 @@ int main(int argc, char **argv) {
                 auto reversedCuts = sf::detectScenes(reversedVideo, 0, 2, 1. / 30, .15f);
                 double forwardLate = meanLuma(cutPath, 1.5), reversedEarly = meanLuma(reversedPath, .5),
                        forwardEarly = meanLuma(cutPath, .5);
+                std::cout << "Reverse diagnostics: cuts=" << reversedCuts.size() << " first=" << (reversedCuts.empty()?-1:reversedCuts[0]) << " luma=" << reversedEarly << "," << forwardLate << "," << forwardEarly << std::endl;
                 require(std::abs(reversed.sourceTime(0) - 2) < 1e-3 && std::abs(reversed.sourceTime(1.5) - .5) < 1e-3 &&
                             sf::Project::fromJson(backwards.json()).tracks[0].clips[0].reverse &&
                             reversedCuts.size() == 1 && std::abs(reversedCuts[0] - 1) <= 1. / 30 + 1e-6 &&

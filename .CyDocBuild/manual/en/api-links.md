@@ -3,9 +3,10 @@ id: api-links
 title: MCP and SDK reference
 description: Automate editing or develop effects through the public interfaces.
 section: Developer reference
-parent: welcome
+previous: mcp
+next:
 order: 100
-revision: 3
+revision: 4
 ---
 
 Choose [MCP](doc:mcp) to automate the editor, [the native SDK](doc:reference-sdk) to create stereo audio effects, or [HLSL](doc:reference-hlsl) to write image processing. Each interface has its own data types and execution context.

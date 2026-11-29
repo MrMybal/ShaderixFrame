@@ -4,13 +4,15 @@ title: Titles, captions and styling
 description: Add readable text, lower thirds and timed subtitle cues.
 section: User guide
 parent: motion
+previous: motion
+next: animation
 order: 16
-revision: 3
+revision: 4
 ---
 
 Add readable text, lower thirds and timed subtitle cues.
 
-## Using this feature {#usage}
+## Place and style titles or subtitles {#usage}
 
 Add Title creates a text clip on an available title track. Properties edits multiline text, installed Windows font, bold/italic, alignment, size, color, outline, shadow and background box. Size and supported style values can be animated. The context menu supplies classic, yellow subtitle, black box, cinema and neon styles; typewriter reveals letters over time.
 

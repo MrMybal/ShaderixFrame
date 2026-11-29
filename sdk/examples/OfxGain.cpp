@@ -1,3 +1,8 @@
+#ifdef _WIN32
+#define SF_OFX_EXPORT __declspec(dllexport)
+#else
+#define SF_OFX_EXPORT __attribute__((visibility("default")))
+#endif
 // Small real OpenFX ABI fixture, using the unmodified ASWF SDK headers.
 #include <cstring>
 #include <initializer_list>
@@ -84,9 +89,9 @@ OfxStatus mainEntry(const char *action, const void *handle, OfxPropertySetHandle
 }
 OfxPlugin plugin{kOfxImageEffectPluginApi, 1, "org.shaderixframe.test.gain", 1, 0, setHost, mainEntry};
 } // namespace
-extern "C" __declspec(dllexport) int OfxGetNumberOfPlugins() {
+extern "C" SF_OFX_EXPORT int OfxGetNumberOfPlugins() {
     return 1;
 }
-extern "C" __declspec(dllexport) OfxPlugin *OfxGetPlugin(int index) {
+extern "C" SF_OFX_EXPORT OfxPlugin *OfxGetPlugin(int index) {
     return index == 0 ? &plugin : nullptr;
 }

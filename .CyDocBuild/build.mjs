@@ -98,8 +98,15 @@ for(const locale of ['en','fr']) {
   const fr=locale==='fr';
   const pages=legacy.guides.map(id=>manifest.pages.find(page=>page.id===id&&page.locale===locale));
   if(pages.some(page=>!page))throw new Error('Missing guide translation');
-  const body=pages.map(page=>`<section><h1>${esc(page.title)}</h1>${page.html.replaceAll('href="#/','href="../Documentation.html#/').replaceAll('loading="lazy"','loading="eager"')}</section>`).join('');
+  // The printable projection has no media scripts: include gallery images and graph prose.
+  const printable=html=>html.replace(/<figure data-cydoc-module="(graph|gallery)"([^>]*)>[\s\S]*?<\/figure>/g,(_,type,attributes)=>{
+    const encoded=attributes.match(/data-config="([^"]*)"/)?.[1];
+    const config=JSON.parse(encoded.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'));
+    if(type==='gallery')return config.items.map(item=>`<figure><img src="${esc(item.src)}" alt="${esc(item.alt||item.title||'')}"><figcaption>${esc(item.title||item.alt||'')}${item.description?' — '+esc(item.description):''}</figcaption></figure>`).join('');
+    return `<p><strong>${esc(config.title)}</strong> — ${fr?'Voir le schéma et les connexions ci-dessous.':'See the routing diagram and connections below.'}</p><dl>${config.nodes.map(node=>`<dt>${esc(node.title)}</dt><dd>${esc(node.description||'')}</dd>`).join('')}</dl>`;
+  }).replaceAll('<details','<details open').replaceAll('href="#/','href="../Documentation.html#/').replaceAll('loading="lazy"','loading="eager"');
+  const body=pages.map(page=>`<section><h1>${esc(page.title)}</h1>${printable(page.html)}</section>`).join('');
   await writeFile(join(output,'DocData',`print-${locale}.html`),`<!doctype html><html lang="${locale}"><meta charset="utf-8"><title>ShaderixFrame ${fr?'Guide imprimable':'Printable guide'}</title><link rel="stylesheet" href="viewer.css"><style>body{font:16px/1.6 system-ui;background:white;color:#202020;margin:32px;max-width:1100px}section{break-before:page}section:first-child{break-before:auto}img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap}table{border-collapse:collapse}td,th{border:1px solid #aaa;padding:8px}figure{margin:20px 0;break-inside:avoid}button,.code-toolbar{display:none}@media print{body{font-size:10pt;margin:0}a{color:inherit}img{max-height:15cm;object-fit:contain}}</style><body><p>${fr?'Imprimer / enregistrer PDF : Ctrl+P':'Print / save PDF: Ctrl+P'}</p>${body}</body></html>`,'utf8');
 }
 await writeFile(join(output,'index.html'),'<!doctype html><meta charset="utf-8"><title>ShaderixFrame Documentation</title><a href="Documentation.html">Documentation</a><script>location.replace("Documentation.html"+location.search+location.hash)</script>');
-console.log(`ShaderixFrame: ${legacy.guides.length} bilingual guides, ${tools.length} bilingual MCP contracts, public SDK; image and gallery only.`);
+console.log(`ShaderixFrame: ${legacy.guides.length} bilingual guides, ${tools.length} bilingual MCP contracts, public SDK; image, gallery and graph.`);

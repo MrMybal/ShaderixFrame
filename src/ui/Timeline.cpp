@@ -3108,7 +3108,7 @@ void Editor::timeline() {
         std::vector<std::pair<const Clip *, const Track *>> found;
         for (auto &t : p.tracks)
             for (auto &c : t.clips) {
-                auto file = sx::Narrow(sx::Utf8Path(c.source).filename().wstring());
+                auto file = sx::PathText(sx::Utf8Path(c.source).filename());
                 if (query.empty() || lower(c.name).find(query) != std::string::npos ||
                     lower(t.name).find(query) != std::string::npos || lower(file).find(query) != std::string::npos)
                     found.push_back({&c, &t});

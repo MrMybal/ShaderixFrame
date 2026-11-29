@@ -4,13 +4,15 @@ title: Navigateur d’effets et bibliothèque
 description: Trouvez et appliquez effets, fusions, générateurs, transitions et traitements audio.
 section: Guide utilisateur
 parent: composition
+previous: shaders
+next: grading
 order: 13
-sourceRevision: 3
+sourceRevision: 4
 ---
 
 Trouvez et appliquez effets, fusions, générateurs, transitions et traitements audio.
 
-## Utilisation {#usage}
+## Trouver un effet et choisir sa cible {#usage}
 
 Le catalogue Shaderixel embarqué contient 406 effets et générateurs. Shaderixel Library recherche par nom/catégorie ; Effects Browser propose des cartes avec aperçus calculés en arrière-plan, familles de fusions/transitions et effets audio CyDAW compris. Preview on selected clip évalue les cartes sur la sélection au lieu de la scène de référence.
 

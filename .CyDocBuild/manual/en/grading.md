@@ -4,13 +4,15 @@ title: Color grading workflow
 description: Balance the image, build a look and isolate local corrections.
 section: User guide
 parent: composition
+previous: composition
+next: scopes
 order: 19
-revision: 3
+revision: 4
 ---
 
 Balance the image, build a look and isolate local corrections.
 
-## Using this feature {#usage}
+## Build and compare a correction chain {#usage}
 
 ```image
 {"id": "grading-image-1", "src": "assets/color-grading.png", "alt": "Independent corrections with primaries and comparison controls.", "controls": "minimal"}
