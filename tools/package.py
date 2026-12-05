@@ -1,6 +1,7 @@
 """Package an already tested Release build without touching the source applications."""
 from release_version import release_version, verify_binary_version
 from juce_notices import dependency_notices
+from cymcp_package import copy_optional
 import argparse
 import shutil
 import re
@@ -38,6 +39,7 @@ with tempfile.TemporaryDirectory(prefix='package-', dir=output_directory) as tem
     for folder in ('shaders', 'plugins', 'examples', 'docs','sdk'):
         shutil.copytree(ROOT / folder, package / folder,
                         ignore=shutil.ignore_patterns('*VALIDATION*', 'SECURITY_QA*', 'IMPLEMENTATION*', '__pycache__', '*.pyc', '.env', '*.log'))
+    copy_optional(build_directory, package, windows=True)
     subprocess.run([sys.executable, str(ROOT / 'tools/build_cydoc.py'), '--install-only', '--install', str(package)], check=True)
     for name in ('README.md', 'README.fr.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE.md', 'upstream.lock.json', 'openfx.lock.json', 'release-worker.lock.json', 'cyui.lock.json', 'cymcp.lock.json', 'cymodelhub.lock.json'):
         shutil.copy2(ROOT / name, package)

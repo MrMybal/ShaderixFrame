@@ -8,6 +8,7 @@ import time
 import threading
 import urllib.request
 import uuid
+from gateway_client import parameters, summaries
 from pathlib import Path
 
 exe, cli = (Path(p).resolve() for p in sys.argv[1:3])
@@ -19,9 +20,11 @@ flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 
 class Provider(http.server.BaseHTTPRequestHandler):
     gui_tool_completed = False
+    requests = []
     def log_message(self, *args):
         pass
     def do_GET(self):
+        Provider.requests.append(('GET', self.path))
         data = b'{"data":[{"id":"fixture-model"}]}'
         self.send_response(200)
         self.send_header('Content-Length', str(len(data)))
@@ -30,6 +33,10 @@ class Provider(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         assert not self.headers.get('Authorization'), 'Synthetic provider must not receive a real credential'
         body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        Provider.requests.append(('POST', self.path, body.get('model'), 'messages' in body))
+        if 'messages' not in body:
+            self.send_error(404)
+            return
         assert any(t['function']['name']=='cy_tools_call' for t in body['tools'])
         self.send_response(200)
         self.send_header('Content-Type','text/event-stream')
@@ -44,7 +51,7 @@ class Provider(http.server.BaseHTTPRequestHandler):
             event({'content':'Editor switched through the real assistant.'})
             event({}, 'stop')
         else:
-            event({'tool_calls':[{'index':0,'id':'ui-fixture','type':'function','function':{'name':'cy_tools_call','arguments':'{"name":"ui_workspace","arguments":{"mode":"color"}}'}}]})
+            event({'tool_calls':[{'index':0,'id':'ui-fixture','type':'function','function':{'name':'cy_tools_call','arguments':'{"name":"ui.ui_workspace","arguments":{"mode":"color"}}'}}]})
             event({}, 'tool_calls')
         self.wfile.write(b'data: [DONE]\n\n')
 
@@ -90,7 +97,8 @@ class App:
         return data['result']
 
     def call(self, name, arguments=None, error=None):
-        result = self.rpc('tools/call', {'name':name,'arguments':arguments or {}})
+        result = self.rpc('tools/call', parameters(self.rpc, name, arguments,
+            self.connection.get('gateway', False)))
         if error:
             assert result.get('isError') and json.loads(result['content'][0]['text'])['code']==error, result
             return result
@@ -132,7 +140,8 @@ finally:
 
 app = App(True)
 try:
-    names = {tool['name'] for tool in app.rpc('tools/list')['tools']}
+    assert len(app.rpc('tools/list')['tools']) == 5 + int(app.connection.get('code_mode', False))
+    names = {tool['name'].split('.', 1)[-1] for tool in summaries(app.rpc, category='ui')}
     assert {'ui_input','ui_clip_invoke','ui_native_control','ui_panel'}.issubset(names)
     initial = app.call('get_ui_state')
     assert len(initial['panels']) >= 25
@@ -213,10 +222,17 @@ try:
         app.input({'action':'click','item':tools['id']})
     base = item('##baseurl', '##baseurl')
     app.input({'action':'text','item':base['id'],'text':f'http://127.0.0.1:{provider.server_port}/v1'})
+    model = item('##model', '##model')
+    app.input({'action':'text','item':model['id'],'text':'fixture-model'})
     app.input({'action':'scroll','window':base['window'],'wheel_y':-6})
     advanced = item('Advanced connection')
     app.input({'action':'click','item':advanced['id']})
-    app.input({'action':'scroll','window':advanced['window'],'wheel_y':-10})
+    # Scroll incrementally: optional SDK/settings text can change the total height.
+    for _ in range(20):
+        candidates = app.call('get_ui_items',{'window':'Assistant','query':'##provider-id'})['items']
+        if any(r['label']=='##provider-id' for r in candidates):
+            break
+        app.input({'action':'scroll','window':advanced['window'],'wheel_y':-1})
     provider_id = item('##provider-id','##provider-id')
     app.input({'action':'text','item':provider_id['id'],'text':'openai-compatible'})
     app.input({'action':'scroll','window':advanced['window'],'wheel_y':20})
@@ -226,7 +242,11 @@ try:
     app.input({'action':'click','item':settings['id']})
     composer = app.wait(lambda: next((r for r in app.call('get_ui_items',{'window':'Assistant','query':'##input'})['items'] if r['inputable'] and not r['disabled']),None))
     app.input({'action':'text','item':composer['id'],'text':'Switch the editor to color grading.','submit':True})
-    app.wait(lambda: Provider.gui_tool_completed and app.call('get_ui_state')['mode']=='color', seconds=20)
+    try:
+        app.wait(lambda: Provider.gui_tool_completed and app.call('get_ui_state')['mode']=='color', seconds=20)
+    except AssertionError as error:
+        raise AssertionError({'provider_requests': Provider.requests, 'composer':
+            app.call('get_ui_items', {'window':'Assistant','query':'##input','include_active_text':True})}) from error
     print('Real GUI UI automation: read-only denial, shared discovery, modes, panels/docking, navigation, commands, path injection, dirty-project confirmation, nested drafts/apply, actual checkbox click, text input, locales, keymap and connected CLI passed')
     print('Actual integrated GUI chat configured through real controls: compact API tool changed the live workspace and returned its result')
 finally:

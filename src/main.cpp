@@ -4,6 +4,7 @@
 #include "ui/Assistant.h"
 #include "ui/UiAutomation.h"
 #include "mcp/Cli.h"
+#include "mcp/Insight.h"
 #include "update/Installer.h"
 #include "core/Version.h"
 #include <atomic>
@@ -131,6 +132,8 @@ int main() {
 #else
 int main(int nativeArgc, char **nativeArgv) {
 #endif
+    sf::InsightSession insight;
+    CYMCP_INSIGHT_THREAD_NAME("ShaderixFrame/Main");
     bool mcp = false, hidden = false, cli = false, assistantVisible = false, httpMcp = false, allowChanges = false, compactMcp = false;
     std::string automationConfig, connectionInfo, accessProfile;
     std::string updatedFrom, installerReport;
@@ -438,6 +441,7 @@ int main(int nativeArgc, char **nativeArgv) {
 
         auto automationOptions=sf::AutomationOptions::load(sx::Utf8Path(automationConfig),
             installation.managed ? installation.config / "Assistant" : std::filesystem::path{});
+        automationOptions.applicationDirectory = root;
         if(!accessProfile.empty()) {
             automationOptions.accessProfile=sf::AutomationOptions::parseProfile(accessProfile);
             automationOptions.explicitProfile=true;

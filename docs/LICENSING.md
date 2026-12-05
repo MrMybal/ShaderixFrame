@@ -64,8 +64,8 @@ Three.js is not part of the manual.
 
 ## CyMCPSDK and native chat
 
-CyMCPSDK 0.7.5 development sources are included at
-`35d2d4fd85982d3d0ba278594e85fa37f325b4f2`, under MIT. The source lock is
+CyMCPSDK 0.8.0 development sources are included at
+`721df76c33e49d7d7b05bb55dc388e2b2207184b`, under MIT. The source lock is
 `cymcp.lock.json`; Windows packages contain its licence, dependency notices and
 nlohmann/json, cpp-httplib and PicoSHA2 notices under `licenses/cymcp/`.
 HTTP clients use libcurl under the curl license, copied to
@@ -97,3 +97,7 @@ These shared libraries remain dynamically linked and replaceable. GPU drivers
 and glibc are system requirements. QA packages are local validation artifacts;
 public redistribution must provide the corresponding sources of bundled
 copyleft distribution libraries alongside the exact application sources.
+
+Embedded Code Mode uses QuickJS-NG 0.18.0 under MIT. Optional shared tracing uses
+CyInsightLib 0.1.1 under MIT. Enabled builds ship their notices in `licenses/cymcp/`;
+the release source bundle includes the exact dependency sources used for the build.

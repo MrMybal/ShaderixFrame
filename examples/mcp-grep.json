@@ -1,0 +1,5 @@
+{
+  "name": "project.status",
+  "arguments": {},
+  "grep": {"text": "name", "ignore_case": true, "limit": 2, "context_lines": 1}
+}

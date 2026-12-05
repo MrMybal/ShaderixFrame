@@ -169,14 +169,29 @@ void Assistant::connect(bool restore) {
         connection.provider.settings["base_url"] = hub.engineUrl();
         connection.provider.api_key = hub.engineToken();
     }
-    if (appTools)
-        connection.provider.tools = automation.chatTools();
-    connection.provider.settings["deferred_tools"] = options.compact;
+    bool dynamicTools = false;
+    for (const auto &row : providers->describe()) {
+        if (row.at("id") != connection.provider_id) continue;
+        const auto transport = row.value("transport", std::string{});
+        dynamicTools = transport == "app-server-stdio" || transport.ends_with("sse") ||
+                       transport == "chat-ndjson";
+    }
+    connection.provider.tools.reset();
+    if (appTools) {
+        if (dynamicTools) connection.provider.tools = automation.chatTools();
+        else if (automation.connectionUrl().empty()) automation.startHttp();
+        // Other CLI adapters use their configured native MCP connection. Never retry
+        // a rejected attachment through another transport or weaken CLI permissions.
+    }
+    connection.provider.settings["deferred_tools"] = false; // already selected by the host gateway
     connection.system_prompt =
         "You assist inside ShaderixFrame. Use application tools to inspect and edit the actual current "
         "sequence. Read before editing. Respect refusals and preserve unsaved work. Never claim an action "
         "succeeded without its tool result. "
-        "Discover UI commands and panels with get_ui_state/list_ui_commands. Use ui_input only for "
+        "With a discovery gateway, use cy_tools_search (view categories or documentation), then "
+        "cy_tools_describe and cy_tools_call with the returned categorized name. "
+        "Use cy_tools_execute only when advertised; return only useful data. "
+        "Discover UI commands and panels with ui.get_ui_state/ui.list_ui_commands. Use ui.ui_input only for "
         "visible controls lacking semantic operations, poll get_ui_input and inspect the resulting state. "
         "Use workspace clip-ID paths for nested drafts and apply them explicitly before final saving. "
         "Large results must be read using their resource handles; never "

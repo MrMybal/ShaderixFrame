@@ -1,4 +1,8 @@
 #include "mcp/Automation.h"
+#include <cymcp/insight.hpp>
+#ifdef CYMCP_HAS_CODE_MODE
+#include <cymcp/code_mode.hpp>
+#endif
 #include <fstream>
 #include <iostream>
 #include <set>
@@ -80,6 +84,17 @@ AutomationOptions AutomationOptions::load(const std::filesystem::path &file, con
     result.spool = data.value("disk_spooling", result.spool);
     result.notifications = data.value("notifications", result.notifications);
     result.metrics = data.value("performance", result.metrics);
+    result.codeMode = data.value("code_mode", result.codeMode);
+    const auto documentation = data.value("documentation", J::object());
+    result.documentation = documentation.value("enabled", result.documentation);
+    result.documentationEntries = documentation.value("entries", J::array());
+    if (!result.documentationEntries.is_array())
+        throw cymcp::Error("InvalidOptions", "Documentation entries must be an array");
+    if (documentation.contains("directory"))
+        result.documentationDirectory = result.configurationFile.parent_path() /
+            sx::Utf8Path(documentation.at("directory").get<std::string>());
+    else if (!result.documentationEntries.empty())
+        result.documentationDirectory = result.configurationFile.parent_path();
     result.inlineBytes = data.value("inline_bytes", result.inlineBytes);
     result.chunkBytes = data.value("chunk_bytes", result.chunkBytes);
     result.memoryBytes = data.value("memory_bytes", result.memoryBytes);
@@ -204,6 +219,39 @@ class OutputBuffer : public std::streambuf {
     explicit OutputBuffer(LegacyInitialization &state) : legacy(state) {}
 };
 } // namespace
+std::string Automation::gatewayName(const std::string &name) {
+    if (name.find('.') != std::string::npos) return name;
+    static const std::set<std::string> audio = {"normalize_loudness", "enhance_voice", "auto_duck",
+        "remove_silences", "show_plugin_editor", "capture_plugin_state", "get_plugin_state",
+        "set_plugin_state", "save_plugin_preset", "load_plugin_preset"};
+    static const std::set<std::string> graphics = {"video_scopes", "set_color_management",
+        "set_source_color", "add_generator", "add_adjustment_layer", "inspect_ofx", "key_background"};
+    static const std::set<std::string> animation = {"apply_animation", "add_title", "set_title",
+        "apply_title_style", "add_lower_third", "set_subtitle_style"};
+    std::string category = "timeline";
+    if (name.starts_with("ui_") || name.find("_ui_") != std::string::npos) category = "ui";
+    else if (name == "status" || name.find("project") != std::string::npos || name == "set_sequence" ||
+             name.find("version") != std::string::npos) category = "project";
+    else if (name == "undo" || name == "redo" || name == "get_history") category = "history";
+    else if (name.find("export") != std::string::npos || name == "render_frame") category = "delivery";
+    else if (audio.contains(name)) category = "audio";
+    else if (graphics.contains(name)) category = "graphics";
+    else if (animation.contains(name)) category = "animation";
+    else if (name.find("media") != std::string::npos || name.find("import") != std::string::npos ||
+             name.find("source") != std::string::npos || name == "prepare_proxy" ||
+             name == "set_preview_proxies") category = "media";
+    else if (name.find("mix") != std::string::npos || name.find("audio") != std::string::npos ||
+             name.find("bus") != std::string::npos || name.find("send") != std::string::npos ||
+             name.find("beat") != std::string::npos || name.find("dsp") != std::string::npos)
+        category = "audio";
+    else if (name.find("graph") != std::string::npos || name.find("shader") != std::string::npos ||
+             name.find("effect") != std::string::npos || name.find("lut") != std::string::npos ||
+             name.find("mask") != std::string::npos || name.find("grade") != std::string::npos)
+        category = "graphics";
+    else if (name.find("motion") != std::string::npos || name.find("keyframe") != std::string::npos ||
+             name.find("parameter") != std::string::npos) category = "animation";
+    return category + "." + name;
+}
 struct Automation::Impl {
     Session &session;
     Protocol protocol;
@@ -212,10 +260,15 @@ struct Automation::Impl {
     std::atomic<bool> writes = false, stopping = false;
     bool discardOnce = false, discardAlways = false;
     std::shared_ptr<cymcp::Registry> operations;
+    std::shared_ptr<cymcp::Registry> categorized;
     std::shared_ptr<cymcp::ResourceRegistry> resources;
     std::shared_ptr<cymcp::ChangeFeed> changes;
     std::shared_ptr<cymcp::PerformanceMonitor> monitor;
     std::unique_ptr<cymcp::ToolGateway> gateway;
+#ifdef CYMCP_HAS_CODE_MODE
+    std::unique_ptr<cymcp::CodeModeGateway> codeGateway;
+#endif
+    std::shared_ptr<const cymcp::Registry> exposed;
     std::unique_ptr<cymcp::McpServer> server, compactServer;
     std::unique_ptr<cymcp::LocalHttpServer> http;
     std::filesystem::path descriptor;
@@ -229,6 +282,10 @@ struct Automation::Impl {
     std::map<std::string, std::function<J(const J &, const cymcp::CallContext &)>> hostHandlers;
     cymcp::Clock::time_point nextSnapshot{};
     Impl(Session &s, AutomationOptions o) : session(s), protocol(s), options(std::move(o)) {
+#ifndef CYMCP_HAS_CODE_MODE
+        if (options.codeMode)
+            throw cymcp::Error("Unsupported", "Rebuild with CYMCP_BUILD_CODE_MODE=ON to enable code_mode");
+#endif
         const auto access = cymcp::local_access_settings(options.accessProfile);
         operations = std::make_shared<cymcp::Registry>(
             access.control_operations ? cymcp::Policy([this](const auto &, const std::string &name, const auto &) {
@@ -238,9 +295,11 @@ struct Automation::Impl {
                            ? cymcp::Decision::allow
                            : cymcp::Decision::deny;
             }) : cymcp::Policy::allow_all());
+        categorized = std::make_shared<cymcp::Registry>(cymcp::Policy::allow_all());
         if (options.notifications) {
             changes = std::make_shared<cymcp::ChangeFeed>();
             operations->set_change_feed(changes);
+            categorized->set_change_feed(changes);
         }
         if (options.metrics) {
             cymcp::PerformanceOptions p;
@@ -291,12 +350,24 @@ struct Automation::Impl {
             op.handler = [this, name](const J &args, const cymcp::CallContext &context) {
                 return dispatch(name, args, context);
             };
-            operations->add(std::move(op));
+            publish(std::move(op));
         }
         cymcp::ToolGatewayOptions go;
         go.inline_bytes = options.inlineBytes;
         go.resources = ro;
-        gateway = std::make_unique<cymcp::ToolGateway>(operations, go, resources);
+        if (options.documentation) go.documentation = documentationLinks();
+#ifdef CYMCP_HAS_CODE_MODE
+        if (options.codeMode) {
+            cymcp::CodeModeOptions co;
+            co.gateway = go;
+            codeGateway = std::make_unique<cymcp::CodeModeGateway>(categorized, co, resources);
+            exposed = codeGateway->tools();
+        } else
+#endif
+        {
+            gateway = std::make_unique<cymcp::ToolGateway>(categorized, go, resources);
+            exposed = gateway->tools();
+        }
         cymcp::McpServerOptions mo;
         mo.page_size = 1000;
         mo.cache_ttl = std::chrono::seconds(options.cacheSeconds);
@@ -304,10 +375,116 @@ struct Automation::Impl {
         mo.changes = changes;
         mo.performance = monitor;
         server = std::make_unique<cymcp::McpServer>(*operations, "ShaderixFrame", mo);
-        compactServer = std::make_unique<cymcp::McpServer>(*gateway->tools(), "ShaderixFrame compact", mo);
+        compactServer = std::make_unique<cymcp::McpServer>(*exposed, "ShaderixFrame", mo);
         refresh();
     }
+    cymcp::McpServer &publicServer() {
+        return *(options.compact || options.codeMode || options.documentation ? compactServer : server);
+    }
+    // Forward aliases through the original Registry: policy, schemas and context remain authoritative.
+    void publish(cymcp::Operation op, bool replace = false) {
+        auto alias = op;
+        const auto name = op.name;
+        alias.name = Automation::gatewayName(name);
+        alias.handler = [target = operations, name](const J &args, const cymcp::CallContext &context) {
+            return target->invoke(name, args, context);
+        };
+        if (replace) {
+            operations->replace(std::move(op));
+            categorized->replace(std::move(alias));
+        } else {
+            operations->add(std::move(op));
+            categorized->add(std::move(alias));
+        }
+    }
+    std::vector<cymcp::DocumentationLink> documentationLinks() {
+        std::vector<cymcp::DocumentationLink> links;
+        auto entries = options.documentationEntries;
+        if (entries.empty()) {
+            auto application = options.applicationDirectory;
+            if (application.empty()) {
+                wchar_t executable[32768]{};
+                if (!GetModuleFileNameW(nullptr, executable, 32768))
+                    throw cymcp::Error("FileError", "Cannot locate application documentation");
+                application = sx::Utf8Path(sx::Narrow(executable)).parent_path();
+            }
+            const auto directory = options.documentationDirectory.empty()
+                ? application / "Documentation" : options.documentationDirectory;
+            auto fileUri = [](const std::filesystem::path &file) {
+                auto path = cymcp::path_utf8(std::filesystem::absolute(file));
+                std::replace(path.begin(), path.end(), '\\', '/');
+                std::string uri = path.starts_with('/') ? "file://" : "file:///";
+                constexpr char hex[] = "0123456789ABCDEF";
+                for (size_t i = 0; i < path.size(); ++i) {
+                    const auto c = static_cast<unsigned char>(path[i]);
+                    if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                        (c >= '0' && c <= '9') || c == '/' || c == '-' || c == '_' ||
+                        c == '.' || c == '~' || (c == ':' && i == 1)) uri += char(c);
+                    else { uri += '%'; uri += hex[c >> 4]; uri += hex[c & 15]; }
+                }
+                return uri;
+            };
+            auto addText = [&](const char *id, const char *title, const char *kind,
+                               const std::filesystem::path &file, const char *language) {
+                J entry = {{"id", id}, {"title", title}, {"kind", kind}, {"format", "markdown"},
+                    {"mime_type", "text/markdown"}, {"language", language},
+                    {"uri", std::string("shaderixframe://documentation/") + id}};
+                if (std::filesystem::is_regular_file(file))
+                    entry["local_file"] = cymcp::path_utf8(std::filesystem::absolute(file));
+                entries.push_back(std::move(entry));
+            };
+            addText("ai-guide", "ShaderixFrame agent guide", "ai", directory / "DocAI.md", "en");
+            addText("mcp-reference", "ShaderixFrame MCP reference", "app", application / "docs/MCP.md", "fr");
+            for (const auto *language : {"en", "fr"})
+                entries.push_back({{"id", std::string("manual-") + language},
+                    {"title", std::string("ShaderixFrame complete manual (") + language + ")"},
+                    {"uri", fileUri(directory / "Documentation.html") + "#/" + language + "/welcome"},
+                    {"kind", "app"}, {"format", "cydoc"}, {"mime_type", "text/html"}, {"language", language}});
+        }
+        for (const auto &entry : entries) {
+            cymcp::DocumentationLink link;
+            link.id = entry.at("id"); link.title = entry.at("title"); link.uri = entry.at("uri");
+            link.kind = entry.value("kind", "app"); link.format = entry.value("format", "link");
+            link.mime_type = entry.value("mime_type", "");
+            link.description = entry.value("description", "");
+            link.language = entry.value("language", ""); link.version = entry.value("version", "");
+            if (entry.contains("local_file")) {
+                auto path = sx::Utf8Path(entry.at("local_file").get<std::string>());
+                if (path.is_relative()) path = options.documentationDirectory / path;
+                path = std::filesystem::canonical(path);
+                const auto size = std::filesystem::file_size(path);
+                if (size > 16 * 1024 * 1024)
+                    throw cymcp::Error("InvalidOptions", "Readable documentation exceeds 16 MiB");
+                struct Snapshot { std::mutex mutex; std::shared_ptr<const std::string> bytes; };
+                auto snapshot = std::make_shared<Snapshot>();
+                cymcp::Resource r;
+                r.uri = link.uri; r.name = link.title; r.description = link.description;
+                r.mime_type = link.mime_type.empty() ? "text/plain" : link.mime_type;
+                r.binary = entry.value("binary", link.format == "pdf");
+                r.size = size;
+                r.read = [path, size, snapshot](size_t offset, size_t length, const auto &context) {
+                    context.cancellation.check();
+                    std::lock_guard lock(snapshot->mutex);
+                    if (!snapshot->bytes) {
+                        std::ifstream input(path, std::ios::binary);
+                        if (!input) throw cymcp::Error("FileError", "Cannot read selected documentation");
+                        auto bytes = std::make_shared<std::string>(size, '\0');
+                        input.read(bytes->data(), std::streamsize(size));
+                        if (size_t(input.gcount()) != size || input.peek() != EOF)
+                            throw cymcp::Error("ResourceChanged", "Documentation changed; restart to refresh");
+                        context.cancellation.check();
+                        snapshot->bytes = std::move(bytes);
+                    }
+                    return snapshot->bytes->substr(std::min(offset, size_t(size)), length);
+                };
+                resources->add(std::move(r));
+            }
+            links.push_back(std::move(link));
+        }
+        return links;
+    }
     J business(const std::string &name, const J &args, const cymcp::CallContext &context) {
+        CYMCP_INSIGHT_SCOPE("ShaderixFrame/Automation/Business");
         context.cancellation.check();
         if (stopping ||
             (cymcp::local_access_settings(options.accessProfile).control_operations &&
@@ -396,20 +573,23 @@ void Automation::addHostOperation(cymcp::Operation operation) {
     operation.handler = [this, name](const J &args, const cymcp::CallContext &context) {
         return impl->dispatch(name, args, context);
     };
-    impl->operations->add(std::move(operation));
+    impl->publish(std::move(operation));
     impl->hostHandlers.emplace(name, std::move(handler));
 }
 void Automation::removeHostOperation(const std::string &name) {
     if (std::this_thread::get_id() != impl->owner)
         throw cymcp::Error("WrongThread", "Remove host operations on the editor thread");
-    if (impl->hostHandlers.erase(name))
+    if (impl->hostHandlers.erase(name)) {
         impl->operations->remove(name);
+        impl->categorized->remove(gatewayName(name));
+    }
 }
 std::shared_ptr<cymcp::Registry> Automation::registry() const {
     return impl->operations;
 }
 std::shared_ptr<const cymcp::Registry> Automation::chatTools() const {
-    return impl->options.compact ? impl->gateway->tools() : impl->operations;
+    return impl->options.compact || impl->options.codeMode || impl->options.documentation
+               ? impl->exposed : impl->operations;
 }
 std::shared_ptr<cymcp::PerformanceMonitor> Automation::performance() const {
     return impl->monitor;
@@ -472,7 +652,7 @@ int Automation::startHttp(int port, const std::filesystem::path &file) {
     const auto access = cymcp::local_access_settings(accessProfile());
     auto token = access.require_token ? cymcp::random_token() : std::string{};
     auto handler = [this](const J &request, const cymcp::CallContext &context) {
-            return request.contains("jsonrpc") ? impl->server->handle(request, context)
+            return request.contains("jsonrpc") ? impl->publicServer().handle(request, context)
                                                : cymcp::dispatch_app(*impl->operations, request, context);
         };
     cymcp::LocalMcpEndpoint mcp;
@@ -481,7 +661,7 @@ int Automation::startHttp(int port, const std::filesystem::path &file) {
     mcp.version = cymcp::version;
     mcp.requires_token = [required = access.require_token] { return required; };
     mcp.handler = [this](const J &request, const cymcp::CallContext &context) {
-        return impl->server->handle(request, context);
+        return impl->publicServer().handle(request, context);
     };
     auto http = access.require_token
                     ? std::make_unique<cymcp::LocalHttpServer>(token, handler, 4,
@@ -499,7 +679,8 @@ int Automation::startHttp(int port, const std::filesystem::path &file) {
     if (!std::filesystem::exists(path.parent_path()))
         cymcp::private_directory(path.parent_path());
     auto url = "http://127.0.0.1:" + std::to_string(actual);
-    J connection = {{"url", url}, {"access_profile", AutomationOptions::profileName(accessProfile())},
+    J connection = {{"url", url}, {"gateway", chatTools() == impl->exposed}, {"code_mode", impl->options.codeMode},
+                    {"access_profile", AutomationOptions::profileName(accessProfile())},
                     {"pid", GetCurrentProcessId()}};
     if (access.require_token) connection["token"] = token;
     auto text = connection.dump();
@@ -619,10 +800,7 @@ void Automation::discoverRemoteTools() {
                         exists = true;
                     } catch (const cymcp::Error &) {
                     }
-                    if (exists)
-                        impl->operations->replace(std::move(op));
-                    else
-                        impl->operations->add(std::move(op));
+                    impl->publish(std::move(op), exists);
                     ++added;
                 }
                 if (!uris.empty()) {
@@ -672,10 +850,7 @@ void Automation::discoverRemoteTools() {
                         exists = true;
                     } catch (const cymcp::Error &) {
                     }
-                    if (exists)
-                        impl->operations->replace(std::move(op));
-                    else
-                        impl->operations->add(std::move(op));
+                    impl->publish(std::move(op), exists);
                     ++added;
                 }
             }

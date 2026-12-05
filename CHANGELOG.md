@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.15.0-alpha.5] - 2026-12-05
+<!-- cyinstaller: severity=recommended -->
+
+- Enable Code Mode and the lazy application documentation index by default, with portable application-relative links and explicit opt-outs.
+
+- Upgrade the pinned CyMCPSDK snapshot to 0.8.0 with the published HTTP parallel-load fix.
+- Discover all operations on demand by domain, with category counts, native paged result grep and an optional lazy documentation index.
+- Add optional embedded QuickJS Code Mode and a shared application-owned CyInsightLib session; retain full-schema compatibility and original access policies.
+- Route compatible APIs/Codex through dynamic tools and native CLI adapters through their MCP configuration; package optional runtime notices with the build manifest.
+
+## [0.15.0-alpha.5] - 2026-12-05
+<!-- cyinstaller: severity=recommended -->
+
+- Upgrade the pinned CyMCPSDK snapshot to 0.8.0 with the published HTTP parallel-load fix.
+- Discover all operations on demand by domain, with category counts, native paged result grep and an optional lazy documentation index.
+- Add optional embedded QuickJS Code Mode and a shared application-owned CyInsightLib session; retain full-schema compatibility and original access policies.
+- Route compatible APIs/Codex through dynamic tools and native CLI adapters through their MCP configuration; package optional runtime notices with the build manifest.
+
 ## [0.15.0-alpha.4] - 2026-11-29
 <!-- cyinstaller: severity=recommended -->
 

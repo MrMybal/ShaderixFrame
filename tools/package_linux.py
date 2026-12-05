@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 from release_version import release_version, verify_binary_version
+from cymcp_package import copy_optional
 from juce_notices import dependency_notices
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -96,6 +97,7 @@ def main():
                 raise SystemExit('Complete native build required: '+str(source))
             shutil.copy2(source, package/name)
             elf.append(package/name)
+        copy_optional(build, package)
         (package/'bin').mkdir()
         for tool in ('ffmpeg', 'xclip', 'wl-copy', 'zenity'):
             path = shutil.which(tool)

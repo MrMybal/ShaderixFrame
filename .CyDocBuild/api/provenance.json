@@ -7,7 +7,7 @@
   "catalogue_sha256": "5be9886fbf9f9ce3f90a7623a9ec78fdddc6211d38d8245c9cfbee48c9099b3c",
   "sources": {
     "src/mcp/Protocol.cpp": "1d4e4b62f1e2165dbdde7eac9e4d5f9d02a1e1aaef5a8e68b6d26412dacfc576",
-    "src/mcp/Automation.cpp": "28b7744bed6c4431f484df4b30316b91f3fc7e5aa25c67531466da4f913ad7d0",
+    "src/mcp/Automation.cpp": "e5b9e31f4c690b879d1148255a9638425733d7e1fd1a8204482c48f4a14e6764",
     "src/ui/UiAutomation.cpp": "f6a13aa7a3646886225ab71881605560a41c96a551a9ef3c65c83287747d7b4b"
   }
 }

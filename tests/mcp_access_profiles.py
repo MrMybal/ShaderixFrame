@@ -8,6 +8,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from gateway_client import parameters
 
 exe, cli, probe = (Path(p).resolve() for p in sys.argv[1:4])
 work = exe.parent / 'test-output/access-profiles' / uuid.uuid4().hex
@@ -39,10 +40,17 @@ class Editor:
             text=True, encoding='utf-8', creationflags=flags)
         try:
             until = time.monotonic() + 20
-            while not self.descriptor.is_file() and self.process.poll() is None and time.monotonic() < until:
+            self.connection = None
+            while self.process.poll() is None and time.monotonic() < until:
+                try:
+                    if self.descriptor.is_file():
+                        self.connection = json.loads(self.descriptor.read_text('utf-8'))
+                        break
+                except (PermissionError, json.JSONDecodeError):
+                    # Windows scanners may briefly hold the newly published private file.
+                    pass
                 time.sleep(.02)
-            assert self.descriptor.is_file(), 'Real application did not publish its endpoint'
-            self.connection = json.loads(self.descriptor.read_text('utf-8'))
+            assert self.connection is not None, 'Real application did not publish a readable endpoint'
             self.base = self.connection['url']
             assert self.base.startswith('http://127.0.0.1:')
             self.session = None
@@ -79,7 +87,9 @@ class Editor:
         return result['result']
 
     def call(self, name, args=None, token=None, error=None):
-        result = self.rpc('tools/call', {'name': name, 'arguments': args or {}}, token)
+        result = self.rpc('tools/call', parameters(
+            lambda method, params: self.rpc(method, params, token), name, args,
+            self.connection.get('gateway', False)), token)
         if error:
             assert result.get('isError'), result
             detail = json.loads(result['content'][0]['text'])
@@ -125,7 +135,7 @@ for default, config in ((True, {}), (False, {'compact': False}),
                 assert response.headers['Cache-Control'] == 'no-store'
                 advertisement = json.load(response)
             assert advertisement == {'protocol': 'mcp', 'path': '/mcp', 'name': 'ShaderixFrame',
-                                     'version': '0.7.5', 'requiresToken': secured}, advertisement
+                                     'version': '0.8.0', 'requiresToken': secured}, advertisement
         for headers in ({'Host': 'untrusted.example'}, {'Origin': 'https://untrusted.example'}):
             request = urllib.request.Request(app.base + '/.well-known/cymcp', headers=headers)
             try:
@@ -146,7 +156,7 @@ for default, config in ((True, {}), (False, {'compact': False}),
             assert len(rows) == 1, 'CyMCPHub did not discover the editor listener'
             row = rows[0]
             assert row['status'] == ('authentication_required' if secured else 'verified'), row
-            assert row['serverName'] == 'ShaderixFrame' and row['serverVersion'] == '0.7.5', row
+            assert row['serverName'] == 'ShaderixFrame' and row['serverVersion'] == '0.8.0', row
         if secured:
             app.rpc('initialize', initialize, status=401)
             app.rpc('initialize', initialize, token='invalid-test-token', status=401)
@@ -165,12 +175,16 @@ for default, config in ((True, {}), (False, {'compact': False}),
             assert sdk['ok'], sdk
             assert app.call('status', token=token)['project']['name'] == 'SDK profile edit'
         tools = app.rpc('tools/list', token=token)['tools']
-        assert len(tools) == 186
+        expected_tools = 5 + int(app.connection.get('code_mode', False)) if app.connection.get('gateway') else 186
+        assert len(tools) == expected_tools
+        if app.connection.get('gateway'):
+            groups = app.call('cy_tools_search', {'view': 'categories'}, token)
+            assert groups['total_functions'] == 186
         if secured:
             app.rpc('tools/list', status=401)
             app.rpc('tools/call', {'name': 'set_sequence', 'arguments': {'name': 'Unauthenticated'}}, status=401)
         assert app.call('status', token=token)['ok']
-        assert len(run([cli, 'list', '--connect=' + str(app.descriptor)])['operations']) == 186
+        assert len(run([cli, 'list', '--connect=' + str(app.descriptor)])['operations']) == expected_tools
         if controlled:
             app.call('set_sequence', {'name': 'Forbidden'}, token, error='AccessDenied')
             app.call('ui_workspace', {'mode': 'audio'}, token, error='AccessDenied')

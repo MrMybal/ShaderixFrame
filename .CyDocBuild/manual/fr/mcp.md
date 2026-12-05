@@ -7,28 +7,28 @@ parent: welcome
 previous: welcome#start
 next: api-links
 order: 33
-sourceRevision: 12
+sourceRevision: 14
 ---
 
 Utilisez l’assistant intégré, le terminal et MCP avec les mêmes opérations de l’application.
 
 ## Utilisation {#usage}
 
-Lancez ShaderixFrame.exe avec --mcp pour exposer JSON-RPC 2.0 par entrée/sortie standard, un message JSON par ligne. --hidden permet l’automatisation sans fenêtre. Le client et l’interface de ce processus partagent une séquence ; cela ne rejoint pas une autre instance déjà ouverte. L’éditeur 0.15 expose 163 opérations métier et 23 outils d’interface ; tools/list fournit les schémas de référence.
+Lancez ShaderixFrame.exe avec --mcp-compact pour exposer le gateway de découverte par entrée/sortie standard, un message JSON-RPC par ligne. --hidden permet l’automatisation sans fenêtre. --mcp seul conserve la découverte des schémas complets avec les noms historiques. Le client et l’interface de ce processus partagent une séquence ; cela ne rejoint pas une autre instance déjà ouverte. Les 163 opérations métier et 23 outils d’interface de l’éditeur 0.15 restent découvrables. Le CLI autonome expose les opérations métier ; les comptes de catégories décrivent l’instance connectée.
 
 ```json
 {
   "mcpServers": {
     "shaderixframe": {
       "command": "chemin/vers/ShaderixFrame.exe",
-      "args": ["--mcp"]
+      "args": ["--mcp-compact"]
     }
   }
 }
 ```
 
 ```steps
-{"items": [{"title": "Étape 1", "body": "Remplacez command par le chemin de l’exécutable dans la configuration locale du client MCP. Utilisez son lancement de processus normal et des dossiers projet/médias accessibles en écriture."}, {"title": "Étape 2", "body": "Initialisez la connexion, listez les outils puis appelez status pour connaître séquence et sélection. Consultez les catalogues avant de choisir identifiants d’effets ou paramètres."}, {"title": "Étape 3", "body": "Utilisez les IDs stables de clips/pistes retournés par import ou status. Les temps sont en secondes ; les index d’effets commencent à zéro. L’effet omis ou -1 vise généralement le clip si le contrat le permet."}, {"title": "Étape 4", "body": "Vérifiez les réponses : isError signale un refus. Enregistrez explicitement avec save_project. Pour un travail long, utilisez start_export, export_status et cancel_export."}]}
+{"items": [{"title": "Étape 1", "body": "Remplacez command par le chemin de l’exécutable dans la configuration locale du client MCP. Utilisez son lancement de processus normal et des dossiers projet/médias accessibles en écriture."}, {"title": "Étape 2", "body": "Initialisez la connexion et listez les outils du gateway. Recherchez project.status avec cy_tools_search, chargez son schéma avec cy_tools_describe puis appelez-le via cy_tools_call. Consultez les catalogues avant de choisir identifiants d’effets ou paramètres."}, {"title": "Étape 3", "body": "Utilisez les IDs stables de clips/pistes retournés par import ou status. Les temps sont en secondes ; les index d’effets commencent à zéro. L’effet omis ou -1 vise généralement le clip si le contrat le permet."}, {"title": "Étape 4", "body": "Vérifiez les réponses : isError signale un refus. Enregistrez explicitement avec save_project. Pour un travail long, utilisez start_export, export_status et cancel_export."}]}
 ```
 
 | Domaine | Exemples d’outils |
@@ -144,6 +144,18 @@ ShaderixFrameCLI.exe invoke ui_panel --json='{"panel":"DSP Graph","visible":true
 ```
 
 ## Options indépendantes {#optimizations}
+
+CyMCPSDK 0.8.0 ajoute les catégories, le filtre natif des résultats, JavaScript embarqué optionnel et un index documentaire. L’assistant et le MCP HTTP exposent cinq outils de découverte et de ressources par défaut. En stdio, `--mcp-compact` (CLI `mcp --compact`) sélectionne ce gateway ; `--mcp` seul conserve les noms historiques et les schémas complets. Les préfixes de domaine, dont `project.status`, `audio.*`, `timeline.*` et `ui.*`, organisent les mêmes opérations. Rechercher avec `cy_tools_search({view:"categories"})` pour obtenir les comptes, puis `{category:"audio",query:"mix"}` ; charger le schéma nécessaire avec `cy_tools_describe` avant `cy_tools_call`. Suivre `nextCursor` avec les mêmes filtres.
+
+Ajouter `grep:{text:"name",ignore_case:true,limit:2,context_lines:1}` à `cy_tools_call` pour conserver le résultat complet et transmettre seulement les lignes trouvées. Continuer avec `cy_resources_grep`, le `resource.uri`, le `nextCursor` retournés et les mêmes options. La pagination ne rejoue jamais la commande et aucun exécutable grep externe n’est utilisé.
+
+`code_mode:true` exige une compilation avec `CYMCP_BUILD_CODE_MODE=ON`. Le sixième outil, `cy_tools_execute`, exécute un corps JavaScript async dans l’application : `const s=await tools.call('project.status',{}); return {name:s.project.name};`. Enchaîner les API et retourner les champs utiles ; les résultats intermédiaires restent locaux. QuickJS ne nécessite ni Node.js, ni shell, ni processus auxiliaire. Politiques, schémas, annulations et propriété des ressources restent appliqués. Une erreur de script ne rejoue ni n’annule les mutations terminées. Les builds sans Code Mode gardent le gateway à cinq outils et refusent son activation explicite.
+
+Le build standard active Code Mode et `documentation.enabled` par défaut. Sans `entries` personnalisées, `cy_tools_search({view:"documentation"})` découvre le guide IA, la référence MCP lisible et les manuels CyDoc anglais/français de l’application. Les chemins sont calculés depuis le dossier de l’application, encodés et conservés après déplacement. Le filtre facultatif `kind:"ai"` sélectionne les guides IA. Les formats comprennent CyDoc, Markdown, HTML, PDF, OpenAPI et les étiquettes personnalisées. Un lien seul ne télécharge rien : `readable:true` indique une ressource enregistrée et autorisée pour `cy_resources_read`. Les fichiers sont chargés au premier accès, jusqu’à 16 Mio chacun. Fournir `entries` et éventuellement `directory` pour un index personnalisé, ou `enabled:false` pour le désactiver. Les réglages explicites restent prioritaires.
+
+Codex app-server et les API compatibles reçoivent les outils dynamiques. Les autres adaptateurs CLI, dont codex-exec, Claude Code et ACP, utilisent leur configuration MCP native. Lorsque les outils de l’application sont sélectionnés, l’application ouvre son point local pour ces clients ; configurer ce point et les identifiants du profil dans le CLI avant l’envoi. Aucune autre route n’est essayée après un échec.
+
+Les traces optionnelles `CYMCP_ENABLE_INSIGHT=ON` utilisent une session CyInsightLib partagée appartenant à l’application. Définir `SF_CYMCP_TRACE_FILE` avec un chemin dont le dossier existe. Les noms de portée sont statiques ; arguments, scripts, liens et résultats sont exclus. Code Mode est compilé et activé par défaut ; les traces restent désactivées sauf choix explicite à la compilation. Windows et Linux restent les cibles natives de l’application ; Android relève des modules SDK portables.
 
 Passez `--automation-config=FICHIER.json` à l’application ou au CLI. Partez de `docs/assistant-config.example.json`. Chaque option est indépendante : `access_profile`, `compact`, `disk_spooling`, `notifications`, `performance`, `inline_bytes`, `chunk_bytes`, `memory_bytes`, `disk_bytes`, `retention_seconds` et `cache_seconds`. Le dossier privé par défaut est `%LOCALAPPDATA%/ShaderixFrame/Assistant` ; `private_directory` le remplace.
 

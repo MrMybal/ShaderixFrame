@@ -10,6 +10,16 @@ struct AutomationOptions {
     std::filesystem::path configurationFile;
     bool explicitProfile = false;
     bool compact = true, spool = false, notifications = true, metrics = false;
+#ifdef CYMCP_HAS_CODE_MODE
+    bool codeMode = true;
+#else
+    bool codeMode = false;
+#endif
+    bool documentation = true;
+    // Host-selected links; optional local_file registers a lazy readable resource at uri.
+    cymcp::Json documentationEntries = cymcp::Json::array();
+    std::filesystem::path documentationDirectory;
+    std::filesystem::path applicationDirectory;
     size_t inlineBytes = 16384, chunkBytes = 32768, memoryBytes = 64 * 1024 * 1024;
     size_t diskBytes = 512 * 1024 * 1024;
     int retentionSeconds = 600, cacheSeconds = 30;
@@ -29,6 +39,7 @@ class Automation {
     ~Automation();
     std::shared_ptr<cymcp::Registry> registry() const;
     std::shared_ptr<const cymcp::Registry> chatTools() const;
+    static std::string gatewayName(const std::string &);
     std::shared_ptr<cymcp::PerformanceMonitor> performance() const;
     void allowChanges(bool);
     bool changesAllowed() const;

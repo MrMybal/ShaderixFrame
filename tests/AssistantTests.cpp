@@ -33,6 +33,7 @@ int main(int argc, char **argv) {
         }
         sf::Session session;
         auto options = sf::AutomationOptions::load();
+        options.codeMode = false; // This fixture exercises the five-tool compatibility gateway.
         options.accessProfile = cymcp::LocalAccessProfile::protected_access;
         options.privateDirectory = directory;
         options.metrics = true;
@@ -154,13 +155,13 @@ int main(int argc, char **argv) {
         automation.invoke("new_project", {{"name", "Fixture"}});
         auto tools = automation.chatTools();
         require(tools->size() == 5, "Compact discovery must retain five SDK gateway tools");
-        auto schema = tools->invoke("cy_tools_describe", {{"name", "set_sequence"}});
+        auto schema = tools->invoke("cy_tools_describe", {{"name", "project.set_sequence"}});
         require(schema.contains("outputSchema"), "Discover full output schemas");
         session.project.name = std::string(1200000, 'X');
         automation.pump();
         cymcp::CallContext owner;
         owner.principal = "fixture-owner";
-        auto large = tools->invoke("cy_tools_call", {{"name", "status"}}, owner);
+        auto large = tools->invoke("cy_tools_call", {{"name", "project.status"}}, owner);
         require(large.contains("resource"), "Large results must produce a complete resource handle");
         auto handle = large.at("resource").at("uri").get<std::string>();
         auto manifest = J::parse(tools->invoke("cy_resources_read", {{"uri", handle}}, owner)

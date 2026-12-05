@@ -4,12 +4,12 @@ ShaderixFrame is developed and maintained by Cyberalien. Original ShaderixFrame 
 is licensed under GNU Affero General Public License version 3 (AGPL-3.0-only); see LICENSE.
 Existing third-party copyright notices and licences remain applicable.
 
-CyInstaller 0.1.0 supplies the separate installer/updater engine under MIT. The
+CyInstaller 0.1.1 supplies the separate installer/updater engine under MIT. The
 trusted engine fingerprints are in `.cyinstaller/engine.lock.json`; its licence
 and dependency notices are copied into `licenses/cyinstaller/` in application
 packages. Application releases explicitly use GitHub mode (HTTPS and SHA-256), without
-an Ed25519 publisher key or release signature. Engine release v0.1.0, revision
-410d520, is pinned in the platform locks.
+an Ed25519 publisher key or release signature. The engines retained from the verified 0.15.0-alpha.4 distribution are pinned
+by their exact file and archive fingerprints in the platform locks.
 
 - `vendor/shaderixel/`: owner-authorized copies of Shaderixel's theme, common/JSON
   types, EffectGraph compiler, document graph, NodeEditor, blending shaders and
@@ -39,8 +39,8 @@ an Ed25519 publisher key or release signature. Engine release v0.1.0, revision
   `vendor/cyui/THIRD_PARTY_NOTICES.md` and `cyui.lock.json`.
 - `vendor/imgui/`: the Dear ImGui docking snapshot used by Shaderixel; MIT licence
   in `vendor/imgui/LICENSE.txt`, distributed as `IMGUI-LICENSE.txt`.
-- `vendor/cymcp/`: CyMCPSDK 0.7.5 development sources, commit
-  `35d2d4fd85982d3d0ba278594e85fa37f325b4f2`, MIT. The selected build snapshot and
+- `vendor/cymcp/`: CyMCPSDK 0.8.0 development sources, commit
+  `721df76c33e49d7d7b05bb55dc388e2b2207184b`, MIT. The selected build snapshot and
   fingerprints are recorded in `cymcp.lock.json`. Core, Platform, Http, MCP, AI, Local
   and ChatUI are linked statically. The LocalEngine launcher opens shared GGUF files
   with a user-supplied llama-server. Engine/dependency installation, examples,
@@ -50,6 +50,10 @@ an Ed25519 publisher key or release signature. Engine release v0.1.0, revision
   Windows build uses static libcurl with Windows Schannel. ChatUI reuses the
   application's single ImGui context and CyUI DocumentViews; MD4C is MIT and
   JetBrains Mono is SIL OFL 1.1. Their notices accompany `licenses/cyui/`.
+  Optional CodeMode embeds QuickJS-NG 0.18.0 (MIT), pinned to
+  `d7215b0ad3fc2c562e8317fd9bca058fd4863804`; its license accompanies enabled builds.
+  Optional tracing uses the process-wide shared CyInsightLib 0.1.1 runtime (MIT),
+  pinned by the SDK to `bc844721f2c1be0d037cc506be4f7d0d921329a4`.
 - `vendor/cymodelhub/`: CyModelHub client 0.1.2, commit
   `bda477b76f563fef6b02213fe630a87530399c9f`, MIT (`LICENSE-MIT`). Only the client
   and its MIT platform helper compile; the separate GPL service, desktop app, CLI

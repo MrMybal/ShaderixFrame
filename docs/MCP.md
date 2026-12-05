@@ -1,5 +1,132 @@
 # MCP intégré
 
+## CyMCPSDK 0.8.0 : découverte et exécution
+
+L’assistant et le point HTTP `/mcp` utilisent par défaut `ToolGateway` : cinq outils
+de découverte et de ressources, six avec Code Mode. Démarrez le transport stdio
+avec `--mcp-compact` (CLI : `mcp --compact`) pour ce même catalogue réduit.
+`--mcp` seul conserve le catalogue historique complet. Les noms historiques restent
+utilisables dans le CLI et dans `/v1` ; le CLI connecté adapte ses appels au gateway
+réellement annoncé, sans changer de transport après un échec.
+
+```json
+{"name":"cy_tools_search","arguments":{"view":"categories"}}
+{"name":"cy_tools_search","arguments":{"category":"audio","query":"mix"}}
+{"name":"cy_tools_describe","arguments":{"name":"project.status"}}
+{"name":"cy_tools_call","arguments":{"name":"project.status","arguments":{}}}
+```
+
+Les catégories sont `project`, `timeline`, `history`, `media`, `delivery`, `audio`,
+`graphics`, `animation`, `ui` et, si configuré, `remote`. Chaque fonction locale est
+exposée une fois sous `catégorie.nom_historique`, avec sa description et ses schémas
+d’origine. Les préfixes ne changent pas les permissions. `view:"categories"` annonce
+les nombres et totaux ; les recherches ne chargent pas les schémas. Suivre
+`nextCursor` avec les mêmes filtres, puis charger uniquement les schémas nécessaires.
+Les ajouts/retraits des outils UI et distants mettent à jour ce catalogue.
+
+Le grep est natif dans le SDK et disponible avec ou sans Code Mode :
+
+```json
+{"name":"cy_tools_call","arguments":{"name":"project.status","arguments":{},"grep":{"text":"name","ignore_case":true,"limit":2,"context_lines":1}}}
+{"name":"cy_resources_grep","arguments":{"uri":"URI_RETOURNE","text":"name","ignore_case":true,"limit":2,"context_lines":1,"cursor":"NEXT_CURSOR_RETOURNE"}}
+```
+
+La première commande s’exécute une seule fois. `resource.uri` désigne son résultat
+complet privé et temporaire. Recopier toutes les options pour continuer le grep,
+ou lire la ressource et ses morceaux. Ne jamais rejouer une mutation pour relire
+un résultat. Correspondance littérale, repli ASCII optionnel, 1–100 lignes par page,
+0–5 lignes de contexte ; les lignes longues sont bornées et comportent un `readUri`.
+Les TTL, quotas, propriétaires, annulations et contrôles d’accès restent actifs.
+
+## Code Mode et documentation activés par défaut
+
+Le build standard active `CYMCP_BUILD_CODE_MODE=ON` et `code_mode:true`. Une configuration personnalisée peut les désactiver. Passer les réglages dans
+la configuration passée par `--automation-config=FILE`. Sans module compilé,
+cette activation échoue explicitement avec `Unsupported`. Désactivé, le gateway
+à cinq outils reste entièrement utilisable. QuickJS-NG 0.18.0 est lié statiquement,
+sans Node.js, shell, processus ou runtime JavaScript séparé. Pour une compilation
+hors ligne, passer `-DCYMCP_QUICKJS_SOURCE_DIR=/chemin/quickjs-ng` ; le téléchargement
+normal est figé au commit `d7215b0ad3fc2c562e8317fd9bca058fd4863804`.
+
+```json
+{"name":"cy_tools_execute","arguments":{"code":"await tools.call('project.set_sequence', {name:input.name}); const s=await tools.call('project.status', {}); return {name:s.project.name};","input":{"name":"Montage"}}}
+```
+
+Le script est le corps d’une fonction async. Il retourne seulement les données
+choisies et le nombre d’appels terminés. Les handlers du projet restent sérialisés
+sur le thread éditeur. Une erreur ou annulation ne rejoue ni n’annule les mutations
+déjà terminées. Les limites SDK par défaut s’appliquent : VM 64 Mio, pile 256 Kio,
+5 s de temps actif JavaScript, 1 Mio de source et 16 Mio par transfert JSON.
+Les attentes d’API ne consomment pas le budget JavaScript.
+
+Exemples pour le CLI autonome (ou ajouter `--connect=instance.json`) :
+
+```powershell
+ShaderixFrameCLI.exe invoke cy_tools_call --args=examples/mcp-grep.json
+ShaderixFrameCLI.exe invoke cy_tools_execute --args=examples/mcp-code-mode.json --automation-config=automation.json
+```
+
+Le second exige le module compilé et `code_mode:true`. Dans un processus autonome,
+les pages retenues vivent seulement jusqu’à sa fermeture ; utiliser une connexion
+MCP persistante pour poursuivre le grep avec le même propriétaire.
+
+Codex `app-server` reçoit les outils dynamiques ; les API compatibles reçoivent
+le gateway. `codex-exec`, Claude Code, ACP et les autres CLI utilisent leur
+configuration MCP native, avec l’adresse locale et les identifiants correspondant
+au profil de l’application. Le panneau démarre le serveur local lorsque les outils
+sont demandés pour ces CLI ; configurez cette connexion dans le CLI avant l’envoi.
+Les permissions propres au CLI restent distinctes de celles de ShaderixFrame.
+
+`documentation.enabled` est actif par défaut. Sans `entries`, l’application expose
+son guide IA, sa référence MCP lisible et ses manuels CyDoc anglais/français. Les
+chemins et URI encodés sont calculés depuis le dossier réel de l’application et
+restent valides après déplacement. Aucun document n’est chargé au démarrage.
+`docs/assistant-config.example.json` reprend ces réglages. Pour un index personnalisé,
+fournir `entries` et, si nécessaire, `directory`. Définir `enabled:false` pour le désactiver. `directory` est relatif au fichier de configuration ;
+les `local_file` sont relatifs à ce dossier, ou absolus. Aucun contenu n’est lu au
+démarrage. Un `local_file` explicitement choisi enregistre une ressource en lecture
+différée à l’URI de l’entrée ; au premier accès, un instantané de 16 Mio maximum
+est chargé et conservé. Un changement de taille avant cette lecture exige un
+redémarrage. Aucune arborescence ni téléchargement n’est implicitement autorisé.
+
+```json
+{"name":"cy_tools_search","arguments":{"view":"documentation","kind":"ai"}}
+{"name":"cy_resources_read","arguments":{"uri":"shaderixframe://documentation/ai-guide"}}
+```
+
+`readable:true` indique une ressource enregistrée et autorisée. Un lien CyDoc seul
+ne fournit pas son contenu au modèle : ouvrir le lecteur dans le client, ou exposer
+des pages textuelles via `local_file`. L’index accepte aussi `markdown`, `html`,
+`pdf`, `openapi` et des étiquettes personnalisées ; il ne convertit aucun document.
+Pour un `local_file` binaire, définir `binary:true` (automatique pour `format:"pdf"`).
+`kind` vaut `ai` ou `app`. Les liens et corps n’entrent pas dans le bootstrap.
+`compact:false` désactive le gateway pour l’assistant/HTTP seulement lorsque ni
+Code Mode ni documentation ne sont activés.
+
+## Traces et plateformes
+
+`-DCYMCP_ENABLE_INSIGHT=ON` utilise CyInsightLib 0.1.1, commit SDK figé
+`bc844721f2c1be0d037cc506be4f7d0d921329a4`. L’application possède une seule session,
+créée avant les modules et arrêtée après leurs workers. Définir
+`SF_CYMCP_TRACE_FILE` avec un chemin UTF-8 dont le dossier existe pour capturer.
+Les noms sont statiques ; arguments, scripts, liens, résultats et identifiants
+de session ne sont pas ajoutés aux traces. Désactivé, aucune dépendance CyInsight
+n’est téléchargée. Une cible partagée fournie par l’hôte est réutilisée ; sinon
+utiliser un package partagé ou `FETCHCONTENT_SOURCE_DIR_CYINSIGHTLIB` pour un build
+hors ligne. Distribuer son runtime partagé et les licences des modules activés.
+
+ShaderixFrame conserve ses cibles Windows et Linux x86_64. Le SDK Core/CodeMode
+est portable Android ; le projet d’application complet n’a pas de cible Android.
+Cette intégration n’ajoute aucune dépendance à un processus pour le grep ou le JS.
+
+Vérifications : `ctest --test-dir build/Release --output-on-failure --parallel 4`.
+Les suites `gateway_without_code_mode` et `gateway_with_code_mode` vérifient les
+catalogues, schémas, pages, ressources, politiques et chaînes réelles. Dans un build
+sans module, la seconde vérifie le refus explicite d’activation.
+Le projet CMake autonome `tests/portable` permet de vérifier Core/CodeMode sur Linux
+et de compiler ces contrôles avec le NDK Android, sans dépendance au moteur de rendu
+de ShaderixFrame. Ajouter `-DCYMCP_BUILD_CODE_MODE=ON` pour le chaînage embarqué.
+
 Transport stdio JSON-RPC 2.0 : une ligne JSON par message, aucune sortie de diagnostic
 sur stdout. Versions négociées : 2025-06-18, 2025-03-26 et 2024-11-05.
 
@@ -8,7 +135,7 @@ sur stdout. Versions négociées : 2025-06-18, 2025-03-26 et 2024-11-05.
   "mcpServers": {
     "shaderixframe": {
       "command": "chemin/ShaderixFrame/ShaderixFrame.exe",
-      "args": ["--mcp"]
+      "args": ["--mcp-compact"]
     }
   }
 }

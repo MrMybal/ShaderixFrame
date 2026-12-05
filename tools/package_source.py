@@ -19,6 +19,8 @@ def main():
     dependency.add_argument('--juce-source', type=Path)
     dependency.add_argument('--juce-archive', type=Path,
                             help='Prior corresponding-source ZIP containing the locked JUCE and SOURCE-MANIFEST.json')
+    parser.add_argument('--quickjs-source', type=Path, help='Exact QuickJS-NG source used for the embedded build')
+    parser.add_argument('--insight-source', type=Path, help='Exact optional CyInsightLib source used for the build')
     args = parser.parse_args()
     juce = args.juce_source.resolve() if args.juce_source else None
     lock = json.loads((ROOT / 'release-worker.lock.json').read_text('utf-8'))
@@ -76,6 +78,38 @@ def main():
                     manifest['files'].append({'path': name, 'sha256': expected[name]})
                 manifest['excluded_unused_demo_configs'] = previous_manifest.get('excluded_unused_demo_configs', [])
                 previous.close()
+            for folder, prefix, reference in (
+                (args.quickjs_source, 'quickjs', 'd7215b0ad3fc2c562e8317fd9bca058fd4863804'),
+                (args.insight_source, 'cyinsightlib', 'bc844721f2c1be0d037cc506be4f7d0d921329a4')):
+                if not folder:
+                    continue
+                folder = folder.resolve()
+                if not (folder / 'CMakeLists.txt').is_file():
+                    raise SystemExit('Missing dependency source: ' + prefix)
+                manifest[prefix + '_reference_commit'] = reference
+                if (folder / '.git').exists():
+                    if git(folder, 'status', '--porcelain').strip() or git(folder, 'rev-parse', 'HEAD').decode().strip() != reference:
+                        raise SystemExit('Use the exact clean pinned dependency: ' + prefix)
+                    archive = Path(temporary) / (prefix + '.zip')
+                    git(folder, 'archive', '--format=zip', '--output=' + str(archive), reference)
+                    with zipfile.ZipFile(archive) as source:
+                        members = [(e.filename, source.read(e)) for e in source.infolist() if not e.is_dir()]
+                else:
+                    members = []
+                    for source in sorted(folder.rglob('*')):
+                        relative = source.relative_to(folder)
+                        if any(part in ('.git', 'build', 'out', 'node_modules', '__pycache__') for part in relative.parts):
+                            continue
+                        if source.is_symlink():
+                            raise SystemExit('Dependency source symlink is not supported: ' + prefix)
+                        if source.is_file():
+                            members.append((relative.as_posix(), source.read_bytes()))
+                for name, data in members:
+                    if Path(name).is_absolute() or '..' in Path(name).parts:
+                        raise SystemExit('Invalid dependency source path')
+                    path = prefix + '/' + name
+                    output.writestr('ShaderixFrame-source/' + path, data)
+                    manifest['files'].append({'path': path, 'sha256': hashlib.sha256(data).hexdigest()})
             output.writestr('ShaderixFrame-source/SOURCE-MANIFEST.json', json.dumps(manifest, indent=2) + '\n')
     print(destination)
     print('Source files:', len(manifest['files']))

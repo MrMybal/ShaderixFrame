@@ -3,7 +3,7 @@
 For native Linux, see [LINUX.md](LINUX.md).
 
 For Windows, use Windows 10/11 x64, Visual Studio 2022 C++ x64 tools, CMake, Ninja and Python 3.
-CyMCPSDK 0.7.5 also requires a CMake-discoverable libcurl development installation.
+CyMCPSDK 0.8.0 also requires a CMake-discoverable libcurl development installation.
 For portable Windows binaries, use x64 static libcurl built with the same `/MT`
 runtime and Schannel TLS backend. Set `$env:CURL_ROOT = 'path/to/curl-prefix'`
 before `build.bat`, or pass `-DCURL_ROOT=path/to/curl-prefix` to CMake. The SDK
@@ -134,8 +134,8 @@ backend and its prerequisites. macOS is not supported.
 
 ## CyMCPSDK assistant and command transports
 
-`vendor/cymcp` is a selected, unmodified build-source snapshot of CyMCPSDK 0.7.5,
-revision `35d2d4fd85982d3d0ba278594e85fa37f325b4f2`, recorded in `cymcp.lock.json`.
+`vendor/cymcp` is a selected, unmodified build-source snapshot of CyMCPSDK 0.8.0,
+revision `721df76c33e49d7d7b05bb55dc388e2b2207184b`, recorded in `cymcp.lock.json`.
 It was imported read-only from the local source checkout. CyUI 1.3.0 is pinned to
 `1e9ed1f5fb6981fb54644184766c44a3cb93691e`, including ChatUI's composer/transcript
 API. Upstream repositories are not changed.
@@ -223,3 +223,9 @@ from the current commit. Generate the complete GitHub-mode CyInstaller release w
 No signing key is used. Pass a verified engine matching the platform lock.
 See [CyInstaller integration](CYINSTALLER.md)
 for the engine fingerprint, first migration, acceptance test and release process.
+
+The standard build enables `CYMCP_BUILD_CODE_MODE=ON` and its C11 QuickJS engine.
+Use `CYMCP_BUILD_CODE_MODE=OFF` for a native gateway without JavaScript. For an
+offline source bundle, set `CYMCP_QUICKJS_SOURCE_DIR` to the bundled `quickjs/`
+folder. Optional tracing uses `CYMCP_ENABLE_INSIGHT=ON` and the shared runtime;
+`FETCHCONTENT_SOURCE_DIR_CYINSIGHTLIB` can point to bundled `cyinsightlib/`.

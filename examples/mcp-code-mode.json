@@ -1,0 +1,3 @@
+{
+  "code": "const state = await tools.call('project.status', {}); const history = await tools.call('history.get_history', {}); return {name: state.project.name, tracks: state.project.tracks.length, undo_steps: history.past.length};"
+}

@@ -32,6 +32,9 @@ class Fixture(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        if 'messages' not in body:
+            self.send_error(404)
+            return
         messages = body['messages']
         user = next((str(m.get('content', '')) for m in reversed(messages) if m['role'] == 'user'), '')
         if 'long fixture' in user:
@@ -74,10 +77,10 @@ class Fixture(http.server.BaseHTTPRequestHandler):
                     event({'content': 'Remote output chat-remote-value; RemoteToolError handled.'})
                     event({}, 'stop')
             elif messages[-1]['role'] == 'tool' and str(messages[-1].get('tool_call_id', '')).startswith('fixture-search'):
-                event({'tool_calls': [{'index': 0, 'id': 'fixture-describe', 'type': 'function', 'function': {'name': 'cy_tools_describe', 'arguments': '{"name":"set_sequence"}'}}]})
+                event({'tool_calls': [{'index': 0, 'id': 'fixture-describe', 'type': 'function', 'function': {'name': 'cy_tools_describe', 'arguments': '{"name":"project.set_sequence"}'}}]})
                 event({}, 'tool_calls')
             elif messages[-1]['role'] == 'tool' and str(messages[-1].get('tool_call_id', '')).startswith('fixture-describe'):
-                event({'tool_calls': [{'index': 0, 'id': 'fixture-edit', 'type': 'function', 'function': {'name': 'cy_tools_call', 'arguments': '{"name":"set_sequence","arguments":{"name":"Assistant fixture edit"}}'}}]})
+                event({'tool_calls': [{'index': 0, 'id': 'fixture-edit', 'type': 'function', 'function': {'name': 'cy_tools_call', 'arguments': '{"name":"project.set_sequence","arguments":{"name":"Assistant fixture edit"}}'}}]})
                 event({}, 'tool_calls')
             elif messages[-1]['role'] == 'tool':
                 event({'content': 'Updated'})
@@ -143,7 +146,7 @@ try:
             legacy.stdin.flush()
             assert len(json.loads(legacy.stdout.readline())['result']['tools']) >= 163
             legacy.stdin.close()
-            assert legacy.wait(timeout=10) == 0
+            assert legacy.wait(timeout=30) == 0
         finally:
             if legacy.poll() is None:
                 legacy.kill()

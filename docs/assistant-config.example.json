@@ -1,6 +1,10 @@
 {
   "access_profile": "free",
   "compact": true,
+  "code_mode": true,
+  "documentation": {
+    "enabled": true
+  },
   "disk_spooling": false,
   "notifications": true,
   "performance": false,

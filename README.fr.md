@@ -13,8 +13,8 @@
     </td>
     <td width="300" align="right" valign="top">
       <p><sub>Licence de l’application</sub><br><a href="LICENSE"><strong>GNU AGPL v3 uniquement</strong></a></p>
-      <p><sub>Version</sub><br><a href="docs/RELEASE_0.15-alpha.4.fr.md"><strong>0.15.0-alpha.4</strong></a><br><strong>ALPHA</strong></p>
-      <p><a href="https://github.com/MrMybal/ShaderixFrame/releases/tag/v0.15.0-alpha.4"><strong>Télécharger</strong></a><br><sub>Windows / Linux x64 · installation / portable</sub></p>
+      <p><sub>Version</sub><br><a href="docs/RELEASE_0.15-alpha.4.fr.md"><strong>0.15.0-alpha.5</strong></a><br><strong>ALPHA</strong></p>
+      <p><a href="https://github.com/MrMybal/ShaderixFrame/releases/tag/v0.15.0-alpha.5"><strong>Télécharger</strong></a><br><sub>Windows / Linux x64 · installation / portable</sub></p>
     </td>
   </tr>
 </table>
@@ -27,7 +27,7 @@ composition par calques, au motion design et au traitement audio. Assemblez des
 clips sur une timeline, construisez vos graphes de traitement d’image et de son,
 puis animez et exportez le résultat.
 
-> **ALPHA · 0.15.0-alpha.4**
+> **ALPHA · 0.15.0-alpha.5**
 >
 > Une version expérimentale destinée aux essais et aux retours ; les fonctions et
 > la compatibilité peuvent encore évoluer. L’alpha 0.15 ajoute un assistant intégré,
@@ -118,22 +118,22 @@ d’exploration facultatif.
 
 ## Installation
 
-ShaderixFrame 0.15.0-alpha.4 est disponible pour **Windows 10/11 x64 (Direct3D 11)** et **Linux x64 expérimental (Vulkan, glibc 2.39+)**. Linux nécessite un bureau X11/Wayland avec XWayland, un pilote Vulkan et des polices. Les paquets incluent éditeur, CLI, workers, exemples et manuel hors ligne complet.
+ShaderixFrame 0.15.0-alpha.5 est disponible pour **Windows 10/11 x64 (Direct3D 11)** et **Linux x64 expérimental (Vulkan, glibc 2.39+)**. Linux nécessite un bureau X11/Wayland avec XWayland, un pilote Vulkan et des polices. Les paquets incluent éditeur, CLI, workers, exemples et manuel hors ligne complet.
 
 | Système | Installation | Portable |
 | --- | --- | --- |
-| Windows x64 | [Setup par utilisateur](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.4/ShaderixFrame-0.15.0-alpha.4-win-x64-setup.exe) | [ZIP portable complet](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.4/ShaderixFrame-0.15.0-alpha.4-win-x64-portable.zip) |
-| Linux x64 | [Setup `.run`](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.4/ShaderixFrame-0.15.0-alpha.4-linux-x64-setup.run) · [`.deb` local](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.4/ShaderixFrame-0.15.0-alpha.4-linux-x64.deb) | [ZIP portable complet](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.4/ShaderixFrame-0.15.0-alpha.4-linux-x64-portable.zip) |
+| Windows x64 | [Setup par utilisateur](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.5/ShaderixFrame-0.15.0-alpha.5-win-x64-setup.exe) | [ZIP portable complet](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.5/ShaderixFrame-0.15.0-alpha.5-win-x64-portable.zip) |
+| Linux x64 | [Setup `.run`](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.5/ShaderixFrame-0.15.0-alpha.5-linux-x64-setup.run) · [`.deb` local](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.5/ShaderixFrame-0.15.0-alpha.5-linux-x64.deb) | [ZIP portable complet](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.5/ShaderixFrame-0.15.0-alpha.5-linux-x64-portable.zip) |
 
 1. Lancez le setup ou extrayez le **ZIP portable complet** dans son propre dossier accessible en écriture. Windows et `.run` s’installent par défaut pour le compte courant ; `sudo apt install ./FICHIER.deb` exige des droits administrateur. Aucun dépôt APT éditeur n’est ajouté.
 2. Lancez `ShaderixFrame.exe` sous Windows ou `./ShaderixFrame` sous Linux. Ouvrez **File > Open Project**, puis `examples/CutStudy.sframe`, ou importez avec **Ctrl+I**.
 3. Utilisez **Help > Check for Updates**. Chaque installation ou copie portable gérée utilise son propre moteur `_cyinstall/`. Les réglages et données de l’assistant portables résident dans **UserData/** et suivent la copie déplacée. Gardez projets et médias personnels hors des fichiers du programme, ou dans `Projects/` et `Media/` du portable.
 
-Les setups Windows et `.run` proposent le dossier **ShaderixFrame** sous le même parent des programmes du compte et permettent de choisir un autre emplacement autorisé. Les paquets 0.15.0-alpha.4 corrigés réutilisent les binaires applicatifs validés. Les installations existantes gardent leur dossier ; pour le changer, suivez la [désinstallation/réinstallation contrôlée](docs/CYINSTALLER.fr.md#donnees-et-premiere-migration), en conservant configuration et données. Ne renommez pas un dossier installé et ne modifiez pas son reçu.
+Les setups Windows et `.run` proposent le dossier **ShaderixFrame** sous le même parent des programmes du compte et permettent de choisir un autre emplacement autorisé. Les paquets 0.15.0-alpha.5 corrigés réutilisent les binaires applicatifs validés. Les installations existantes gardent leur dossier ; pour le changer, suivez la [désinstallation/réinstallation contrôlée](docs/CYINSTALLER.fr.md#donnees-et-premiere-migration), en conservant configuration et données. Ne renommez pas un dossier installé et ne modifiez pas son reçu.
 
 Les mises à jour utilisent le **mode GitHub : HTTPS et SHA-256**, sans signature Ed25519 de release. Les exécutables Windows ne portent pas de signature Authenticode. `*-portable.zip` est le téléchargement utilisateur ; `*-portable-payload.zip` et le ZIP payload de plateforme sont destinés à l’updater. Gardez tous les fichiers du portable extrait ensemble.
 
-Pour un ancien portable/setup alpha.2, ou une installation de développement non publiée ayant adopté Ed25519, suivez [l’installation et la migration](docs/CYINSTALLER.fr.md). Une mise à jour ordinaire ne doit pas affaiblir une politique de confiance signée existante. Les [sommes de contrôle](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.4/SHA256SUMS.txt) et les [sources correspondantes avec JUCE](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.4/ShaderixFrame-0.15.0-alpha.4-source.zip) accompagnent la release. Consultez les [limites connues](docs/RELEASE_0.15-alpha.4.fr.md#limites-connues) et les [prérequis Linux](docs/LINUX.md).
+Pour un ancien portable/setup alpha.2, ou une installation de développement non publiée ayant adopté Ed25519, suivez [l’installation et la migration](docs/CYINSTALLER.fr.md). Une mise à jour ordinaire ne doit pas affaiblir une politique de confiance signée existante. Les [sommes de contrôle](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.5/SHA256SUMS.txt) et les [sources correspondantes avec JUCE](https://github.com/MrMybal/ShaderixFrame/releases/download/v0.15.0-alpha.5/ShaderixFrame-0.15.0-alpha.5-source.zip) accompagnent la release. Consultez les [limites connues](docs/RELEASE_0.15-alpha.4.fr.md#limites-connues) et les [prérequis Linux](docs/LINUX.md).
 
 ## Assistant, CLI et MCP
 
@@ -143,7 +143,7 @@ connecté partage ces outils et leurs droits. Les contrôles natifs des plugins 
 l’accessibilité Windows lorsqu’elle est prise en charge. Voir **Pilotage de l’interface**
 dans le manuel embarqué.
 
-ShaderixFrame 0.15.0-alpha.4 intègre **CyMCPSDK 0.7.5** (`35d2d4f`) pour un assistant
+ShaderixFrame 0.15.0-alpha.5 intègre **CyMCPSDK 0.7.5** (`35d2d4f`) pour un assistant
 natif, `ShaderixFrameCLI.exe` sans fenêtre et l’accès MCP loopback configurable à un
 éditeur ouvert. Le même registre conserve les 163 opérations de montage. Ouvrez
 **View > Assistant** ou lancez `--assistant`, puis configurez un fournisseur installé
@@ -276,7 +276,7 @@ et tous les fichiers de licence fournis avec les sources et les paquets Windows.
 - [Documentation française](https://mrmybal.github.io/ShaderixFrame/Documentation.html#/fr/welcome)
   · [English documentation](https://mrmybal.github.io/ShaderixFrame/Documentation.html#/en/welcome).
 - [Notes de version et limites](docs/RELEASE_0.15-alpha.4.fr.md)
-  · [Téléchargements](https://github.com/MrMybal/ShaderixFrame/releases/tag/v0.15.0-alpha.4).
+  · [Téléchargements](https://github.com/MrMybal/ShaderixFrame/releases/tag/v0.15.0-alpha.5).
 - [Référence MCP et SDK](https://mrmybal.github.io/ShaderixFrame/Documentation.html#/fr/api-links)
   · [Guide de compilation en anglais](docs/BUILDING.md).
 - [Dépôt des sources](https://github.com/MrMybal/ShaderixFrame)

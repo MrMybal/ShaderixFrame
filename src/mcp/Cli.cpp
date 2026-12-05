@@ -142,7 +142,8 @@ int runCli(const std::vector<std::string> &arguments, const std::filesystem::pat
             cymcp::HttpRequest auth;
             auth.url = url + "/v1";
             auth.method = "POST";
-            auth.body = "{\"method\":\"describe\"}";
+            // Authenticate without downloading the complete application catalogue.
+            auth.body = "{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"ping\"}";
             auth.headers = {{"Content-Type", "application/json"}};
             if (!token.empty()) auth.headers["Authorization"] = "Bearer " + token;
             auto authentication = cymcp::HttpClient().perform(auth);
@@ -153,12 +154,12 @@ int runCli(const std::vector<std::string> &arguments, const std::filesystem::pat
                 throw cymcp::Error("ConnectionFailed", "Cannot reach the editor endpoint");
             cymcp::McpClient client(url + "/mcp", token);
             client.connect();
-            if (command == "list")
-                print({{"ok", true}, {"operations", client.list_tools()}});
-            else if (command == "describe")
-                print({{"ok", true}, {"operation", client.get_tool(name)}});
-            else {
-                auto response = client.call_tool(name, args);
+            const auto catalogue = client.list_tools();
+            const bool gateway = std::any_of(catalogue.begin(), catalogue.end(), [](const J &tool) {
+                return tool.at("name") == "cy_tools_call";
+            });
+            auto call = [&](const std::string &operation, const J &input) {
+                auto response = client.call_tool(operation, input);
                 if (response.value("isError", false)) {
                     auto text = response.at("content").at(0).value("text", std::string{});
                     auto detail = J::parse(text, nullptr, false);
@@ -166,7 +167,21 @@ int runCli(const std::vector<std::string> &arguments, const std::filesystem::pat
                         throw cymcp::Error(detail.at("code"), detail.value("message", std::string{}));
                     throw cymcp::Error("OperationFailed", text);
                 }
-                print({{"ok", true}, {"result", response.value("structuredContent", response)}});
+                return response.value("structuredContent", response);
+            };
+            if (command == "list")
+                print({{"ok", true}, {"operations", catalogue}});
+            else if (command == "describe") {
+                auto description = gateway && !name.starts_with("cy_")
+                    ? call("cy_tools_describe", {{"name", Automation::gatewayName(name)}}) : client.get_tool(name);
+                if (name.find('.') == std::string::npos) description["name"] = name;
+                print({{"ok", true}, {"operation", description}});
+            }
+            else {
+                auto result = gateway && !name.starts_with("cy_")
+                    ? call("cy_tools_call", {{"name", Automation::gatewayName(name)}, {"arguments", args}})
+                    : call(name, args);
+                print({{"ok", true}, {"result", result}});
             }
             return 0;
         }
@@ -188,6 +203,7 @@ int runCli(const std::vector<std::string> &arguments, const std::filesystem::pat
             auto installation = Installation::read(root);
             auto options = AutomationOptions::load(sx::Utf8Path(config),
                 installation.managed ? installation.config / "Assistant" : std::filesystem::path{});
+            options.applicationDirectory = root;
             if (!profile.empty()) {
                 options.accessProfile = AutomationOptions::parseProfile(profile);
                 options.explicitProfile = true;
@@ -201,7 +217,21 @@ int runCli(const std::vector<std::string> &arguments, const std::filesystem::pat
             else if (command == "describe")
                 print({{"ok", true}, {"operation", automation.registry()->describe(name)}});
             else if (command == "invoke") {
-                auto value = automation.invoke(name, args);
+                auto pending = std::async(std::launch::async, [&] {
+                    return name.starts_with("cy_") ? automation.chatTools()->invoke(name, args)
+                                                   : automation.invoke(name, args);
+                });
+                try {
+                    while (pending.wait_for(std::chrono::milliseconds(0)) != std::future_status::ready) {
+                        automation.pump();
+                        Sleep(2);
+                    }
+                } catch (...) {
+                    automation.stop();
+                    pending.wait();
+                    throw;
+                }
+                auto value = pending.get();
                 // A standalone process owns its jobs: retain it until all exports finish.
                 for (;;) {
                     bool active = false;

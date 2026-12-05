@@ -7,28 +7,28 @@ parent: welcome
 previous: welcome#start
 next: api-links
 order: 33
-revision: 12
+revision: 14
 ---
 
 Use the integrated assistant, command line and MCP on the same application operations.
 
 ## Using this feature {#usage}
 
-Start ShaderixFrame.exe with --mcp to expose JSON-RPC 2.0 over standard input/output, one JSON message per line. --hidden supports background automation. The client and that process’s interface share one sequence; this does not attach to a different already-running instance. The 0.15 editor exposes 163 business operations plus 23 interface tools. The standalone CLI exposes the business operations; tools/list is the authoritative catalogue for the connected instance.
+Start ShaderixFrame.exe with --mcp-compact to expose the discovery gateway over standard input/output, one JSON-RPC message per line. --hidden supports background automation. Plain --mcp retains full-schema discovery with historical names. The client and that process’s interface share one sequence; this does not attach to a different already-running instance. All 163 business operations and 23 interface tools remain discoverable in the 0.15 editor. The standalone CLI exposes the business operations; category counts describe the connected instance.
 
 ```json
 {
   "mcpServers": {
     "shaderixframe": {
       "command": "path/to/ShaderixFrame.exe",
-      "args": ["--mcp"]
+      "args": ["--mcp-compact"]
     }
   }
 }
 ```
 
 ```steps
-{"items": [{"title": "Step 1", "body": "Replace command with the executable’s path in your local MCP client configuration. Use the client’s normal process-launch mechanism and a writable project/media location."}, {"title": "Step 2", "body": "Initialize the MCP connection, list tools, then call status to inspect the current sequence and selection. Query catalogues before choosing effect IDs or parameter names."}, {"title": "Step 3", "body": "Use stable clip/track IDs returned by imports or status. Time is in seconds; effect indexes start at zero. An omitted effect or -1 generally targets clip parameters when the tool contract permits it."}, {"title": "Step 4", "body": "Validate responses: isError reports a rejected operation. Save explicitly with save_project. For long work use start_export, export_status and cancel_export rather than blocking the client."}]}
+{"items": [{"title": "Step 1", "body": "Replace command with the executable’s path in your local MCP client configuration. Use the client’s normal process-launch mechanism and a writable project/media location."}, {"title": "Step 2", "body": "Initialize the MCP connection and list gateway tools. Search for project.status with cy_tools_search, load its schema with cy_tools_describe, then invoke it through cy_tools_call. Query catalogues before choosing effect IDs or parameter names."}, {"title": "Step 3", "body": "Use stable clip/track IDs returned by imports or status. Time is in seconds; effect indexes start at zero. An omitted effect or -1 generally targets clip parameters when the tool contract permits it."}, {"title": "Step 4", "body": "Validate responses: isError reports a rejected operation. Save explicitly with save_project. For long work use start_export, export_status and cancel_export rather than blocking the client."}]}
 ```
 
 | Area | Representative tools |
@@ -144,6 +144,18 @@ ShaderixFrameCLI.exe invoke ui_panel --json='{"panel":"DSP Graph","visible":true
 ```
 
 ## Independent runtime options {#optimizations}
+
+CyMCPSDK 0.8.0 adds categories, native result filtering, optional embedded JavaScript and a documentation index. The assistant and HTTP MCP expose five discovery/resource tools by default. Stdio `--mcp-compact` (CLI `mcp --compact`) selects this gateway; plain `--mcp` retains historical tool names and full schemas. In the gateway, domain prefixes such as `project.status`, `audio.*`, `timeline.*` and `ui.*` organize the same operations. Search with `cy_tools_search({view:"categories"})` for function counts, then `{category:"audio",query:"mix"}`; load the required schema with `cy_tools_describe` before `cy_tools_call`. Follow `nextCursor` with identical filters.
+
+Add `grep:{text:"name",ignore_case:true,limit:2,context_lines:1}` to `cy_tools_call` to retain the complete result and send only matching lines. Continue through `cy_resources_grep` with the returned `resource.uri`, `nextCursor` and identical options. Pagination never replays the operation, and no external grep executable is used.
+
+`code_mode:true` requires a build with `CYMCP_BUILD_CODE_MODE=ON`. The sixth tool, `cy_tools_execute`, runs an async JavaScript body inside the application: `const s=await tools.call('project.status',{}); return {name:s.project.name};`. Chain calls and return selected fields; intermediate results remain local. QuickJS needs no Node.js, shell or helper process. Policies, schemas, cancellation and private resource ownership remain enforced. Completed mutations are never retried or rolled back after a script error. Builds without Code Mode retain the five-tool gateway and reject an explicit activation.
+
+The standard build enables Code Mode and `documentation.enabled` by default. Without custom `entries`, the index discovers the application’s AI guide, readable MCP reference and English/French CyDoc manuals through `cy_tools_search({view:"documentation"})`. Paths are calculated from the application folder, encoded and preserved after moving it. The optional `kind:"ai"` filter selects agent guides. Formats include CyDoc, Markdown, HTML, PDF, OpenAPI and custom labels. Links alone do not download documents: `readable:true` identifies an authorized registered resource for `cy_resources_read`. File contents load only on first access, up to 16 MiB each. Supply `entries` and an optional `directory` for a custom index, or `enabled:false` to disable it. Explicit settings remain authoritative.
+
+Codex app-server and compatible APIs receive dynamic tools. Other CLI adapters, including codex-exec, Claude Code and ACP, use their native MCP configuration. When application tools are selected, the application opens its local endpoint for these clients; configure that endpoint and the access profile's credentials in the CLI before sending. No alternate route is tried after an error.
+
+Optional `CYMCP_ENABLE_INSIGHT=ON` tracing uses one application-owned shared CyInsightLib session. Set `SF_CYMCP_TRACE_FILE` to an output path with an existing parent directory. Scope names are static; arguments, scripts, links and results are excluded. Code Mode is built and enabled by default; tracing remains off unless selected at build time. Windows and Linux remain the application's native targets; Android support belongs to the portable SDK modules.
 
 Pass `--automation-config=FILE.json` to the application or CLI. Start from `docs/assistant-config.example.json`. Each option is independent: `access_profile`, `compact`, `disk_spooling`, `notifications`, `performance`, `inline_bytes`, `chunk_bytes`, `memory_bytes`, `disk_bytes`, `retention_seconds` and `cache_seconds`. Private files use the Assistant folder above by default; `private_directory` overrides it.
 
